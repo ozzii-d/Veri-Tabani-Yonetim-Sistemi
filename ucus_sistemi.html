@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uçuş Rezervasyon Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4fb;--card:#fff;--ink:#14213d;--mute:#5c6b85;--line:#d8e2f0;--sky:#1d4ed8;--sun:#ffb547;--ok:#0b7a5e;--bad:#c2334d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1526;--card:#15223a;--ink:#eaf1ff;--mute:#9dadc9;--line:#2a3b5c;--sky:#7ba4ff;--ok:#4fd1ac;--bad:#ff8296}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.big{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.15}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.sky{background:linear-gradient(165deg,#0b1f4d,#23509f 60%,#6f9fe0);color:#fff}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:min(400px,100%);background:var(--card);color:var(--ink);border-radius:24px;padding:28px;box-shadow:0 30px 60px #0005}
+.tabs{display:flex;background:var(--bg);border-radius:99px;padding:4px;margin:18px 0}
+.tabs button{flex:1;padding:8px;border-radius:99px}
+.tabs .on{background:var(--card);font-weight:700}
+label{display:block;font-weight:500;margin-bottom:12px}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.go{width:100%;padding:13px;border-radius:12px;background:var(--sun);color:#14213d;font-weight:700}
+.err{color:var(--bad);min-height:24px}
+small,.m{color:var(--mute)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:auto;padding:18px 20px}
+header button{border:1px solid currentColor;border-radius:99px;padding:6px 16px}
+.hero{padding-bottom:110px}
+.hero h1{max-width:900px;margin:auto;padding:14px 20px;font-size:clamp(28px,5vw,44px)}
+.wrap{max-width:900px;margin:-96px auto 0;padding:0 20px 40px}
+.pass{display:grid;grid-template-columns:1fr 240px;background:var(--card);border-radius:24px;box-shadow:0 20px 40px #0b1f4d33;overflow:hidden}
+.main,.stub{padding:26px}
+.stub{border-left:2px dashed var(--line);position:relative}
+.stub:before,.stub:after{content:"";position:absolute;left:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.stub:before{top:-12px}.stub:after{bottom:-12px}
+.route{display:flex;align-items:center;gap:14px;margin:18px 0}
+.big{font-size:clamp(38px,8vw,64px);font-weight:800}
+.path{flex:1;border-top:2px dashed var(--line);position:relative;text-align:center}
+.path span{position:relative;top:-18px;background:var(--card);padding:0 8px;font-size:24px;color:var(--sky)}
+.route>div:last-child{text-align:right}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:14px}
+.facts b{display:block;font-size:19px}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;border:1.5px solid;color:var(--ok)}
+.tag.no{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.panel h3{margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row b{text-align:right;overflow-wrap:anywhere}
+.admin{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+nav{background:var(--card);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:2px}
+nav button{text-align:left;padding:7px 10px;border-radius:8px;white-space:nowrap}
+nav .on{background:var(--sky);color:var(--bg);font-weight:700}
+section{padding:24px}
+section h2{margin-bottom:14px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 20px}
+.stats b{display:block;font-size:24px}
+@media(max-width:700px){.pass,.admin{display:block}.stub{border-left:0;border-top:2px dashed var(--line)}.stub:before,.stub:after{display:none}nav{flex-direction:row;overflow-x:auto}section{padding:16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+let DB = {};
+const all=n=>DB[n].r.map(r=>Object.fromEntries(DB[n].c.map((c,i)=>[c,r[i]])));
+const get=(n,k,v)=>all(n).find(x=>x[k]===v);
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const date=s=>new Date(s.slice(0,10)+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+const time=s=>s.slice(11,16), tl=n=>n.toLocaleString('tr-TR')+' TL';
+const plain=s=>s.trim().toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u'}[c]));
+const STATUS={OPEN:'Onaylı',USED:'Kullanıldı',CANCELLED:'İptal edildi',REFUNDED:'İade edildi',EXCHANGED:'Değiştirildi'};
+
+function login(isAdmin=false){
+  app.innerHTML=`<main class="sky login"><div class="box">
+  <h1>${isAdmin?'Yönetim paneli':'Yolculuğunuz burada'}</h1>
+  <div class="tabs"><button class="${isAdmin?'':'on'}" onclick="login(false)">Yolcu</button><button class="${isAdmin?'on':''}" onclick="login(true)">Admin</button></div>
+  <label>${isAdmin?'Kullanıcı adı':'Rezervasyon kodu (PNR)'}<input id="u" autocomplete="off" ${isAdmin?'':'maxlength="6"'}></label>
+  <label>${isAdmin?'Şifre':'Soyadınız'}<input id="p" type="${isAdmin?'password':'text'}"></label>
+  <div class="err" id="e" role="alert"></div>
+  <button class="go" id="g">${isAdmin?'Panele gir':'Biletimi göster'}</button>
+  <p><small>Demo: ${isAdmin?'admin / admin123':'A4H8N3 + Hocaoğlu veya K9T2W7 + Yılmaz'}</small></p></div></main>`;
+  const enter=()=>{
+    const u=$('u').value.trim(),p=$('p').value;
+    if(isAdmin) return u==='admin'&&p==='admin123'?admin():$('e').textContent='Kullanıcı adı veya şifre hatalı.';
+    const b=all('bilet_bilgileri').find(b=>{
+      if(b.PNR!==u.toUpperCase())return false;
+      const y=get('yolcu_bilgileri','yolcu_id',b.yolcu_id);
+      return plain(get('kisisel_bilgiler','kimlik_no',y.kimlik_no).soyad)===plain(p);
+    });
+    b?passenger(b):$('e').textContent='Bu PNR ve soyadla bilet bulunamadı.';
+  };
+  $('g').onclick=enter;
+  app.onkeydown=e=>{if(e.key==='Enter'&&e.target.id!=='q'&&e.target.tagName==='INPUT')enter()};
+}
+
+const rows=list=>list.map(([k,v])=>`<div class="row"><span class="m">${k}</span><b>${v}</b></div>`).join('');
+const panel=(title,body)=>`<div class="panel"><h3>${title}</h3>${body}</div>`;
+
+function passenger(b){
+  const y=get('yolcu_bilgileri','yolcu_id',b.yolcu_id), k=get('kisisel_bilgiler','kimlik_no',y.kimlik_no);
+  const f=get('ucus_bilgileri','ucus_no',b.ucus_no), air=get('ucak','kuyruk_kodu',f.kuyruk_kodu);
+  const from=get('havalimani','havalimani_kod',f.kalkis_havalimani_kod), to=get('havalimani','havalimani_kod',f.varis_havalimani_kod);
+  const cab=get('kabin','kabin_id',b.kabin_id), seat=get('koltuk','koltuk_no',b.koltuk_no);
+  const pay=get('fiyatlandirma','odeme_id',b.odeme_id), card=get('kart','kart_no',pay.kart_no);
+  const bp=get('binis_karti_verileri','bilet_no',b.bilet_no), ci=get('check_in','bilet_no',b.bilet_no);
+  const sv=get('ozel_servis_istekleri','bilet_no',b.bilet_no)||{}, pp=get('pasaport','yolcu_id',y.yolcu_id);
+  const member=y.uye_no&&get('sadakat_uyeleri','uye_no',y.uye_no);
+  const ok=b.bilet_status==='OPEN';
+  const gap=bp?new Date(f.planlanan_kalkis.replace(' ','T'))-new Date(bp.binis_saati.replace(' ','T')):0;
+  const names={tekerlekli_sandalye:'Tekerlekli sandalye',vejetaryen_yemek:'Vejetaryen yemek',helal_yemek:'Helal yemek',refakatsiz_cocuk_yolcu:'Refakatsiz çocuk hizmeti',kabin_ici_evcilhayvan:'Kabinde evcil hayvan',kargo_bolumunde_evcilhayvan:'Kargoda evcil hayvan'};
+  const wanted=Object.keys(names).filter(x=>sv[x]);
+  const fact=(l,v)=>`<div><span class="m">${l}</span><b>${v}</b></div>`;
+  app.innerHTML=`<div class="sky hero"><header><span>${air.havayolu_ad}</span><button onclick="login()">Çıkış yap</button></header>
+  <h1>${ok?'İyi uçuşlar':'Merhaba'}, ${k.ad}</h1></div>
+  <div class="wrap"><div class="pass"><div class="main">
+    <span class="tag ${ok?'':'no'}">${STATUS[b.bilet_status]}</span> <span class="m">${date(f.planlanan_kalkis)}</span>
+    <div class="route"><div><div class="big">${from.havalimani_kod}</div><b>${time(f.planlanan_kalkis)}</b></div>
+    <div class="path"><span>✈</span></div>
+    <div><div class="big">${to.havalimani_kod}</div><b>${time(f.planlanan_varis)}</b></div></div>
+    <p class="m">${from.havalimani_ad} kalkışlı, ${to.havalimani_ad} varışlı</p><br>
+    <div class="facts">${fact('Uçuş',f.ucus_no)}${fact('Koltuk',b.koltuk_no)}${fact('Kabin',cab.kabin_sinifi)}${ok?fact('Terminal',f.kalkis_terminal==='D'?'İç hatlar':'Dış hatlar')+fact('Kapı',f.kalkis_kapi):''}</div>
+  </div><div class="stub">${ok&&bp?`<span class="m">Biniş saati</span><div class="big">${gap>0&&gap<=108e5?time(bp.binis_saati):'—'}</div>
+    ${gap>0&&gap<=108e5?'':'<p class="m">Saat kapıda duyurulacak.</p>'}<br>
+    <div class="facts">${fact('Grup',bp.binis_grubu.replace('Grup ',''))}${fact('Sıra',bp.binis_sirasi_no)}</div><br><p>${ci&&ci.check_in_durumu?'✓ Check-in tamamlandı':'Check-in bekleniyor'}</p>`
+    :`<h3>Biniş kartı yok</h3><p class="m">Bu bilet uçuş için geçerli değil.</p>`}<br><span class="m">PNR</span><h2>${b.PNR}</h2></div></div>
+  <div class="grid">
+  ${panel('Biletiniz',rows([['Bilet numarası',b.bilet_no],['Paket',cab.paket_adi],['Koltuk yeri',seat.koltuk_hiza],['İade',b.iade_edilebilir_mi?'Yapılabilir':'Yapılamaz'],['Değişiklik',b.degistirilebilir_mi?'Yapılabilir':'Yapılamaz']]))}
+  ${panel('Bagajınız',rows(all('bagaj').filter(x=>x.yolcu_id===y.yolcu_id).map(x=>[x.bagaj_yeri,x.bagaj_agirligi.toLocaleString('tr-TR')+' kg'])))}
+  ${panel('Özel istekleriniz',wanted.length?rows(wanted.map(x=>[names[x],'✓'])):'<p class="m">Özel istek bulunmuyor.</p>')}
+  ${panel('Ödeme',rows([['Tutar',tl(pay.toplam_fiyat)],['Kart',card.kart_tipi+' •••• '+pay.kart_no.slice(-4)],['Tarih',date(pay.islem_zamani)]]))}
+  ${panel('Bilgileriniz',rows([['Ad soyad',k.ad+' '+k.soyad],['E-posta',k.eposta],['Telefon','••• ••• '+k.telefon_no.slice(-4)],...(pp?[['Pasaport','•••••'+pp.pasaport_no.slice(-4)],['Geçerlilik',date(pp.belge_son_gecerlilik_tarihi)]]:[]),...(member?[['Üyelik',member.statu_seviyesi]]:[])]))}
+  </div></div>`;
+  scrollTo(0,0);
+}
+
+const cell=v=>v===null?'<span class="m">NULL</span>':v===true?'Evet':v===false?'Hayır':v;
+const table=(head,body)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(v=>`<td>${cell(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">Eşleşen kayıt yok.</td></tr>`}</tbody></table></div>`;
+
+function admin(name=''){
+  app.innerHTML=`<div class="admin"><nav><button class="${name?'':'on'}" onclick="admin()">Genel bakış</button>
+  ${Object.keys(DB).map(n=>`<button class="${n===name?'on':''}" onclick="admin('${n}')">${n}</button>`).join('')}
+  <button onclick="login(true)">Çıkış yap</button></nav>
+  <section><h2>${name||'Genel bakış'}</h2><div id="stats"></div><input id="q" placeholder="Tabloda ara" aria-label="Tabloda ara"><div id="t"></div></section></div>`;
+  let head,data;
+  if(name){head=DB[name].c;data=DB[name].r}
+  else{
+    const tk=all('bilet_bilgileri');
+    const net=tk.filter(b=>!['REFUNDED','CANCELLED'].includes(b.bilet_status)).reduce((s,b)=>s+get('fiyatlandirma','odeme_id',b.odeme_id).toplam_fiyat,0);
+    $('stats').className='stats';
+    $('stats').innerHTML=[['Bilet',tk.length],['Yolcu',all('yolcu_bilgileri').length],['Uçuş',all('ucus_bilgileri').length],['Net tahsilat',tl(net)]].map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join('');
+    head=['PNR','Yolcu','Uçuş','Rota','Koltuk','Durum','Tutar'];
+    data=tk.map(b=>{
+      const k=get('kisisel_bilgiler','kimlik_no',get('yolcu_bilgileri','yolcu_id',b.yolcu_id).kimlik_no),f=get('ucus_bilgileri','ucus_no',b.ucus_no);
+      return [b.PNR,k.ad+' '+k.soyad,b.ucus_no,f.kalkis_havalimani_kod+' – '+f.varis_havalimani_kod,b.koltuk_no,STATUS[b.bilet_status],tl(get('fiyatlandirma','odeme_id',b.odeme_id).toplam_fiyat)];
+    });
+  }
+  const draw=()=>$('t').innerHTML=table(head,data.filter(r=>plain(r.join(' ')).includes(plain($('q').value))));
+  $('q').oninput=draw;draw();
+}
+
+async function baslat(){
+  app.innerHTML='<main class="sky login"><div class="box"><p>Veritabanından veriler yükleniyor...</p></div></main>';
+  try{
+    const cevap=await fetch('/api/db',{cache:'no-store'});
+    if(!cevap.ok){
+      const hata=await cevap.json().catch(()=>({}));
+      throw new Error(hata.detail||'Sunucu hatası: '+cevap.status);
+    }
+    DB=await cevap.json();
+    login();
+  }catch(err){
+    app.innerHTML=`<main class="sky login"><div class="box"><h2>Bağlantı Hatası</h2><p class="err">${err.message}</p></div></main>`;
+  }
+}
+baslat();
+</script>
+</body>
+</html>

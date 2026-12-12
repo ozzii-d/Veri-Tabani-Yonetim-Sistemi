@@ -1,0 +1,6 @@
+python -m pip install -r requirements.txt
+bununla gerekli fastapi vs kurulumlarını yapabilirsiniz
+
+kurulum.sql'i ise new script deyip dosyayı ekleyip execute all gibi bir şey yaparak tüm tabloyu ve datalarını tek seferde ekleyebilirsiniz.
+
+main.py dosyasında isim ve şifre koydum ama isterseniz değiştirebilirsiniz o kısmı kendinize göre ya da server/database'e göre
