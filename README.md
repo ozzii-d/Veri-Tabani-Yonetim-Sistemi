@@ -11,15 +11,15 @@ adresini yapıştırın.
 
     Aşağıdaki kodu SSMS'de yeni sorgu açarak çalıştırın.
     
->   USE master;
-    >GO
-    >CREATE LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
-    >GO
-    >USE HavayoluYolcuYonetimDB;
-    >GO
-    >CREATE USER kullanici FOR LOGIN kullanici;
-    >ALTER ROLE db_owner ADD MEMBER kullanici;
-    >GO
+>USE master;
+>GO
+>CREATE LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
+>GO
+>USE HavayoluYolcuYonetimDB;
+>GO
+>CREATE USER kullanici FOR LOGIN kullanici;
+>ALTER ROLE db_owner ADD MEMBER kullanici;
+>GO
 
 **2 - Karma modu kontrol edin.**
 
@@ -38,20 +38,20 @@ adresini yapıştırın.
 
     Yeni bir SQL sorgusu oluşturun ve aşağıdaki kodu çalıştırın.
 
->   USE master;
-    >GO
-    >IF SUSER_ID('kullanici') IS NULL
-    >    CREATE LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
-    >ELSE
-    >    ALTER LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
-    >ALTER LOGIN kullanici ENABLE;
-    >GO
-    >USE HavayoluYolcuYonetimDB;
-    >GO
-    >IF USER_ID('kullanici') IS NULL
-    >    CREATE USER kullanici FOR LOGIN kullanici;
-    >ALTER ROLE db_owner ADD MEMBER kullanici;
-    >GO
+>USE master;
+>GO
+>IF SUSER_ID('kullanici') IS NULL
+>    CREATE LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
+>ELSE
+>    ALTER LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
+>ALTER LOGIN kullanici ENABLE;
+>GO
+>USE HavayoluYolcuYonetimDB;
+>GO
+>IF USER_ID('kullanici') IS NULL
+>    CREATE USER kullanici FOR LOGIN kullanici;
+>ALTER ROLE db_owner ADD MEMBER kullanici;
+>GO
 
     Çalıştırdıktan sonra tekrar sekmeyi açmayı deneyin.
 
@@ -59,7 +59,7 @@ adresini yapıştırın.
 
     main.py dosyasındaki SERVER_NAME değikenini
 
->   SERVER_NAME = os.getenv("localhost,1433", r"localhost\SQLEXPRESS")
+>SERVER_NAME = os.getenv("localhost,1433", r"localhost\SQLEXPRESS")
 
     olacak şekilde değiştirin.
 
@@ -67,17 +67,17 @@ adresini yapıştırın.
 
     SERVER_NAME değişkeni
 
->   SERVER_NAME = os.getenv("DB_SERVER", "localhost,1433")
+>SERVER_NAME = os.getenv("DB_SERVER", "localhost,1433")
 
     olarak kalsın.
 
     Yeni bir .env dosyası oluşturun
 
->   DB_SERVER=localhost\SQLEXPRESS
+>DB_SERVER=localhost\SQLEXPRESS
 
     Satırını ekleyin. DB_SERVER'ı sisteminiz tarafından kullanılan host'a ayarlayabilirsiniz.
     Yeni bir terminal açıp
->   $env:DB_SERVER
+>$env:DB_SERVER
     komutu ile DB_SERVER'ın neye ayarlı olduğunu görebilirsiniz.
 
     Host isminizin ne olduğunu kontrol etmek için SSMS'te bağlı olduğunuz sunucu adına bakabilirsiniz.
