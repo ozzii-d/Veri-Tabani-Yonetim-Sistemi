@@ -7,10 +7,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
 # ================= VERİTABANI AYARLARI =================
-SERVER_NAME = "localhost,1433"
-DATABASE_NAME = "HavayoluYolcuYonetimDB"
-DB_USER = "kullanici"
-DB_PASSWORD = "VTYS_Proje123!"
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SERVER_NAME = os.getenv("DB_SERVER", "localhost,1433")
+DATABASE_NAME = os.getenv("DB_NAME", "HavayoluYolcuYonetimDB")
+DB_USER = os.getenv("DB_USER", "kullanici")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "VTYS_Proje123!")
 # =======================================================
 
 app = FastAPI(title="Havayolu Yolcu Yönetim Sistemi")
