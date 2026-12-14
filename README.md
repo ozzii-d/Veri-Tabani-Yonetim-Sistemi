@@ -11,7 +11,7 @@ adresini yapıştırın.
 
     Aşağıdaki kodu SSMS'de yeni sorgu açarak çalıştırın.
     
-    >USE master;
+>   USE master;
     >GO
     >CREATE LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
     >GO
@@ -25,7 +25,7 @@ adresini yapıştırın.
 
     Aşağıdaki kodu SSMS'de yeni sorgu açarak çalıştırın.
 
-    >SELECT SERVERPROPERTY('IsIntegratedSecurityOnly') AS sadece_windows;
+>   SELECT SERVERPROPERTY('IsIntegratedSecurityOnly') AS sadece_windows;
     >SELECT name FROM sys.server_principals WHERE name = 'kullanici';
 
     "sadece_windows = 1" ise karma mod kapalıdır.
@@ -38,7 +38,7 @@ adresini yapıştırın.
 
     Yeni bir SQL sorgusu oluşturun ve aşağıdaki kodu çalıştırın.
 
-    >USE master;
+>   USE master;
     >GO
     >IF SUSER_ID('kullanici') IS NULL
     >    CREATE LOGIN kullanici WITH PASSWORD = 'VTYS_Proje123!', CHECK_POLICY = OFF;
@@ -59,7 +59,7 @@ adresini yapıştırın.
 
     main.py dosyasındaki SERVER_NAME değikenini
 
-    >SERVER_NAME = os.getenv("localhost,1433", r"localhost\SQLEXPRESS")
+>   SERVER_NAME = os.getenv("localhost,1433", r"localhost\SQLEXPRESS")
 
     olacak şekilde değiştirin.
 
@@ -67,17 +67,17 @@ adresini yapıştırın.
 
     SERVER_NAME değişkeni
 
-    >SERVER_NAME = os.getenv("DB_SERVER", "localhost,1433")
+>   SERVER_NAME = os.getenv("DB_SERVER", "localhost,1433")
 
     olarak kalsın.
 
     Yeni bir .env dosyası oluşturun
 
-    >DB_SERVER=localhost\SQLEXPRESS
+>   DB_SERVER=localhost\SQLEXPRESS
 
     Satırını ekleyin. DB_SERVER'ı sisteminiz tarafından kullanılan host'a ayarlayabilirsiniz.
     Yeni bir terminal açıp
-    >$env:DB_SERVER
+>   $env:DB_SERVER
     komutu ile DB_SERVER'ın neye ayarlı olduğunu görebilirsiniz.
 
     Host isminizin ne olduğunu kontrol etmek için SSMS'te bağlı olduğunuz sunucu adına bakabilirsiniz.
