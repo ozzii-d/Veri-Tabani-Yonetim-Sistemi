@@ -88,6 +88,14 @@ def anasayfa():
     """Aynı klasördeki HTML arayüzünü sunar."""
     return FileResponse(BASE_DIR / "ucus_sistemi.html")
 
+@app.get("/misafir_girisi.html", include_in_schema=False)
+def misafir_girisi_sayfasi():
+    """Misafir girişi HTML arayüzünü sunar."""
+    return FileResponse(BASE_DIR / "misafir_girisi.html")
+
+@app.get("/ucus_sistemi.html", include_in_schema=False)
+def ucus_sistemi_sayfasi():
+    return FileResponse(BASE_DIR / "ucus_sistemi.html")
 
 @app.get("/api/db")
 def tum_verileri_getir():

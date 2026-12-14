@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misafir Girişi — Uçuş Bileti Sistemi</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --text: #14213d;
+      --muted: #5c6b85;
+      --border: #d8e2f0;
+      --primary: #1d4ed8;
+      --accent: #ffb547;
+      --danger: #c2334d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container { max-width: 880px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.9rem; font-weight: 600; }
+    .req { color: var(--danger); }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row input[type="checkbox"] { width: auto; margin: 0; }
+
+    .conditional-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .conditional-box.active { display: block; }
+
+    .services-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 16px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #14213d;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-msg { margin-top: 12px; font-size: 0.92rem; color: var(--muted); }
+    .error-msg { color: var(--danger); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1 style="margin:0;">Misafir Girişi</h1>
+        <small style="color:var(--muted);">Üyelik gerektirmeden uçuş ve yolcu bilgilerinizi girin</small>
+      </div>
+      <a class="btn-back" href="ucus_sistemi.html">Geri Dön</a>
+    </div>
+
+    <form id="guestForm" novalidate>
+      <!-- 1. Havayolu, Uçuş / Rota -->
+      <section class="card">
+        <h2>1. Havayolu ve Uçuş / Rota</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="havayolu">Havayolu Firması <span class="req">*</span></label>
+            <select id="havayolu" name="havayolu" required>
+              <option value="">Seçiniz...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ucusSecim">Uçuş (Nereden → Nereye) <span class="req">*</span></label>
+            <select id="ucusSecim" name="ucusSecim" required>
+              <option value="">Önce havayolu seçiniz...</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Zorunlu Kişisel Bilgiler -->
+      <section class="card">
+        <h2>2. Kişisel Bilgiler (Zorunlu)</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="ad">Ad <span class="req">*</span></label>
+            <input type="text" id="ad" name="ad" required />
+          </div>
+
+          <div class="field">
+            <label for="soyad">Soyad <span class="req">*</span></label>
+            <input type="text" id="soyad" name="soyad" required />
+          </div>
+
+          <div class="field">
+            <label for="dogumTarihi">Doğum Tarihi <span class="req">*</span></label>
+            <input type="date" id="dogumTarihi" name="dogumTarihi" required />
+          </div>
+
+          <div class="field">
+            <label for="cinsiyet">Cinsiyet <span class="req">*</span></label>
+            <select id="cinsiyet" name="cinsiyet" required>
+              <option value="">Seçiniz...</option>
+              <option value="FEMALE">Kadın (FEMALE)</option>
+              <option value="MALE">Erkek (MALE)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="uyruk">Uyruk <span class="req">*</span></label>
+            <input type="text" id="uyruk" name="uyruk" maxlength="3" placeholder="Örn: TUR" required />
+          </div>
+
+          <div class="field">
+            <label for="kimlikNo">Kimlik No <span class="req">*</span></label>
+            <input type="text" id="kimlikNo" name="kimlikNo" maxlength="11" placeholder="11 haneli Kimlik No" required />
+          </div>
+
+          <div class="field">
+            <label for="eposta">E-posta <span class="req">*</span></label>
+            <input type="email" id="eposta" name="eposta" placeholder="ornek@alanadi.com" required />
+          </div>
+
+          <div class="field">
+            <label for="telefon">Telefon No <span class="req">*</span></label>
+            <input type="tel" id="telefon" name="telefon" maxlength="15" placeholder="Örn: 905321112233" required />
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Pasaport (Varsa) -->
+      <section class="card">
+        <h2>3. Pasaport Bilgileri (Varsa)</h2>
+        <div class="checkbox-row">
+          <input type="checkbox" id="hasPassport" name="hasPassport" />
+          <label for="hasPassport">Pasaportum var</label>
+        </div>
+
+        <div id="passportFields" class="conditional-box">
+          <div class="grid">
+            <div class="field">
+              <label for="pasaportNo">Pasaport No</label>
+              <input type="text" id="pasaportNo" name="pasaportNo" maxlength="20" />
+            </div>
+
+            <div class="field">
+              <label for="pasaportUlke">Belgeyi Veren Ülke</label>
+              <input type="text" id="pasaportUlke" name="pasaportUlke" maxlength="3" placeholder="Örn: TUR" />
+            </div>
+
+            <div class="field">
+              <label for="pasaportSonTarih">Belge Son Geçerlilik Tarihi</label>
+              <input type="date" id="pasaportSonTarih" name="pasaportSonTarih" />
+            </div>
+
+            <div class="field">
+              <label for="pasaportTur">Pasaport Türü</label>
+              <select id="pasaportTur" name="pasaportTur">
+                <option value="">Seçiniz...</option>
+                <option value="Bordo">Bordo</option>
+                <option value="Yeşil">Yeşil</option>
+                <option value="Gri">Gri</option>
+                <option value="Siyah">Siyah</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Bagaj (Varsa) -->
+      <section class="card">
+        <h2>4. Bagaj Bilgileri (Varsa)</h2>
+        <div class="checkbox-row">
+          <input type="checkbox" id="hasBaggage" name="hasBaggage" />
+          <label for="hasBaggage">Bagajım var</label>
+        </div>
+
+        <div id="baggageFields" class="conditional-box">
+          <div class="grid">
+            <div class="field">
+              <label for="bagajAgirlik">Bagaj Ağırlığı (kg)</label>
+              <input type="number" id="bagajAgirlik" name="bagajAgirlik" min="0.1" max="50" step="0.05" placeholder="Örn: 15.50" />
+            </div>
+
+            <div class="field">
+              <label for="bagajYeri">Bagajın Bulunacağı Yer</label>
+              <select id="bagajYeri" name="bagajYeri">
+                <option value="">Seçiniz...</option>
+                <option value="Kabin">Kabin</option>
+                <option value="Uçak Altı">Uçak Altı</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Kabin ve Boş Koltuk -->
+      <section class="card">
+        <h2>5. Kabin ve Boş Koltuk Seçimi</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="kabin">Kabin <span class="req">*</span></label>
+            <select id="kabin" name="kabin" required>
+              <option value="">Seçiniz...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="koltukNo">Boş Koltuk No <span class="req">*</span></label>
+            <select id="koltukNo" name="koltukNo" required>
+              <option value="">Önce uçuş ve kabin seçiniz...</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Özel Servis İstekleri -->
+      <section class="card">
+        <h2>6. Özel Servis İstekleri (Varsa)</h2>
+        <div class="services-list">
+          <label class="checkbox-row">
+            <input type="checkbox" name="ozelServis" value="tekerlekli_sandalye" />
+            Tekerlekli sandalye
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="ozelServis" value="vejetaryen_yemek" />
+            Vejetaryen yemek
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="ozelServis" value="helal_yemek" />
+            Helal yemek
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="ozelServis" value="refakatsiz_cocuk_yolcu" />
+            Refakatsiz çocuk yolcu
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="ozelServis" value="kabin_ici_evcilhayvan" />
+            Kabinde evcil hayvan
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" name="ozelServis" value="kargo_bolumunde_evcilhayvan" />
+            Kargoda evcil hayvan
+          </label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Ödemeye Geç</button>
+      </div>
+      <div id="statusMsg" class="status-msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const rawDB = sessionStorage.getItem('ucus_db');
+    const DB = rawDB ? JSON.parse(rawDB) : null;
+
+    if (!DB) {
+      window.location.href = 'ucus_sistemi.html';
+    }
+
+    const all = n => (DB && DB[n]) ? DB[n].r.map(r => Object.fromEntries(DB[n].c.map((c, i) => [c, r[i]]))) : [];
+    const get = (n, k, v) => all(n).find(x => x[k] === v);
+
+    const havayoluSel = document.getElementById('havayolu');
+    const ucusSel = document.getElementById('ucusSecim');
+    const kabinSel = document.getElementById('kabin');
+    const koltukSel = document.getElementById('koltukNo');
+
+    // Havayollarını doldur
+    const havayollari = [...new Set(all('ucak').map(u => u.havayolu_ad))];
+    havayollari.forEach(ad => {
+      const opt = document.createElement('option');
+      opt.value = ad;
+      opt.textContent = ad;
+      havayoluSel.appendChild(opt);
+    });
+
+    // Kabinleri doldur
+    all('kabin').forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k.kabin_id;
+      opt.textContent = `${k.kabin_sinifi} — ${k.paket_adi}`;
+      kabinSel.appendChild(opt);
+    });
+
+    // Havayolu seçilince ilgili uçuşları (nereden -> nereye) listele
+    havayoluSel.addEventListener('change', () => {
+      const secilenFirma = havayoluSel.value;
+      ucusSel.innerHTML = '<option value="">Seçiniz...</option>';
+      koltukSel.innerHTML = '<option value="">Önce uçuş ve kabin seçiniz...</option>';
+
+      if (!secilenFirma) return;
+
+      const firmaKuyruklar = new Set(all('ucak').filter(u => u.havayolu_ad === secilenFirma).map(u => u.kuyruk_kodu));
+      const uygunUcuslar = all('ucus_bilgileri').filter(f => firmaKuyruklar.has(f.kuyruk_kodu));
+
+      uygunUcuslar.forEach(f => {
+        const kalkis = get('havalimani', 'havalimani_kod', f.kalkis_havalimani_kod);
+        const varis = get('havalimani', 'havalimani_kod', f.varis_havalimani_kod);
+        const opt = document.createElement('option');
+        opt.value = f.ucus_no;
+        opt.textContent = `${f.ucus_no}: ${f.kalkis_havalimani_kod} (${kalkis ? kalkis.havalimani_ad : ''}) → ${f.varis_havalimani_kod} (${varis ? varis.havalimani_ad : ''})`;
+        ucusSel.appendChild(opt);
+      });
+    });
+
+    // Seçilen uçuş + kabine göre dolu koltukları çıkarıp boş koltukları listele
+    function guncelleBosKoltuklar() {
+      const ucusNo = ucusSel.value;
+      const kabinId = Number(kabinSel.value);
+      koltukSel.innerHTML = '<option value="">Seçiniz...</option>';
+
+      if (!ucusNo || !kabinId) {
+        koltukSel.innerHTML = '<option value="">Önce uçuş ve kabin seçiniz...</option>';
+        return;
+      }
+
+      const doluKoltuklar = new Set(
+        all('bilet_bilgileri')
+          .filter(b => b.ucus_no === ucusNo && !['CANCELLED', 'REFUNDED'].includes(b.bilet_status))
+          .map(b => b.koltuk_no)
+      );
+
+      const bosKoltuklar = all('koltuk').filter(
+        k => Number(k.kabin_id) === kabinId && !doluKoltuklar.has(k.koltuk_no)
+      );
+
+      if (bosKoltuklar.length === 0) {
+        koltukSel.innerHTML = '<option value="">Bu kabinde boş koltuk bulunamadı</option>';
+        return;
+      }
+
+      bosKoltuklar.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k.koltuk_no;
+        opt.textContent = `${k.koltuk_no} (${k.koltuk_hiza} — ${k.koltuk_secim_durumu})`;
+        koltukSel.appendChild(opt);
+      });
+    }
+
+    ucusSel.addEventListener('change', guncelleBosKoltuklar);
+    kabinSel.addEventListener('change', guncelleBosKoltuklar);
+
+    const hasPassport = document.getElementById('hasPassport');
+    const passportFields = document.getElementById('passportFields');
+    hasPassport.addEventListener('change', () => {
+      passportFields.classList.toggle('active', hasPassport.checked);
+    });
+
+    const hasBaggage = document.getElementById('hasBaggage');
+    const baggageFields = document.getElementById('baggageFields');
+    hasBaggage.addEventListener('change', () => {
+      baggageFields.classList.toggle('active', hasBaggage.checked);
+    });
+
+    const form = document.getElementById('guestForm');
+    const statusMsg = document.getElementById('statusMsg');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      statusMsg.className = 'status-msg';
+
+      const zorunluAlanlar = [
+        'havayolu', 'ucusSecim',
+        'ad', 'soyad', 'dogumTarihi', 'cinsiyet',
+        'uyruk', 'kimlikNo', 'eposta', 'telefon',
+        'kabin', 'koltukNo'
+      ];
+
+      for (const id of zorunluAlanlar) {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          statusMsg.textContent = 'Lütfen zorunlu (*) alanların tamamını doldurun.';
+          statusMsg.classList.add('error-msg');
+          el.focus();
+          return;
+        }
+      }
+
+      statusMsg.textContent = 'Bilgiler kontrol edildi. Ödeme ekranı bağlantısı daha sonra eklenecek.';
+    });
+  </script>
+</body>
+</html>

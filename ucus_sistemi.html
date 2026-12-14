@@ -107,14 +107,9 @@ function login(isAdmin=false){
 }
 
 function guest(){
-  app.onkeydown=null;   // login()'in Enter kısayolunu temizle
-  app.innerHTML=`<div class="sky hero"><header><span>Misafir</span><button onclick="login()">Geri dön</button></header>
-  <h1>Hesap açmadan bilet alın</h1></div>
-  <div class="wrap"><div class="panel">
-    <h3>Misafir olarak devam ediyorsunuz</h3>
-    <p class="m">Uçuşunuzu seçip bilgilerinizi girerek bilet alabilirsiniz. Üyelik gerekmez.</p>
-  </div></div>`;
-  scrollTo(0,0);
+  app.onkeydown = null; // login()'in Enter kısayolunu temizle
+  sessionStorage.setItem('ucus_db', JSON.stringify(DB));
+  window.location.href = 'misafir_girisi.html';
 }
 
 const rows=list=>list.map(([k,v])=>`<div class="row"><span class="m">${k}</span><b>${v}</b></div>`).join('');
