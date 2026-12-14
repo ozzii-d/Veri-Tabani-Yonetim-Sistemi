@@ -175,6 +175,7 @@
           <div class="field">
             <label for="dogumTarihi">Doğum Tarihi <span class="req">*</span></label>
             <input type="date" id="dogumTarihi" name="dogumTarihi" required />
+            <small id="yasErr" class="error-msg"></small>
           </div>
 
           <div class="field">
@@ -203,7 +204,7 @@
 
           <div class="field">
             <label for="telefon">Telefon No <span class="req">*</span></label>
-            <input type="tel" id="telefon" name="telefon" maxlength="15" placeholder="Örn: 905321112233" required />
+            <input type="tel" id="telefon" name="telefon" maxlength="10" inputmode="numeric" placeholder="5XX XXX XX XX (10 hane)" required />
           </div>
         </div>
       </section>
@@ -214,13 +215,14 @@
         <div class="checkbox-row">
           <input type="checkbox" id="hasPassport" name="hasPassport" />
           <label for="hasPassport">Pasaportum var</label>
+          <small id="pasaportErr" class="error-msg"></small>
         </div>
 
         <div id="passportFields" class="conditional-box">
           <div class="grid">
             <div class="field">
               <label for="pasaportNo">Pasaport No</label>
-              <input type="text" id="pasaportNo" name="pasaportNo" maxlength="20" />
+              <input type="text" id="pasaportNo" name="pasaportNo" maxlength="9" placeholder="9 haneli Pasaport No" />
             </div>
 
             <div class="field">
@@ -253,6 +255,7 @@
         <div class="checkbox-row">
           <input type="checkbox" id="hasBaggage" name="hasBaggage" />
           <label for="hasBaggage">Bagajım var</label>
+          <small id="bagajErr" class="error-msg"></small>
         </div>
 
         <div id="baggageFields" class="conditional-box">
@@ -347,6 +350,124 @@
     const ucusSel = document.getElementById('ucusSecim');
     const kabinSel = document.getElementById('kabin');
     const koltukSel = document.getElementById('koltukNo');
+    const dogumInput = document.getElementById('dogumTarihi');
+    const yasErr = document.getElementById('yasErr');
+    const pasaportErr = document.getElementById('pasaportErr');
+    const hasPassport = document.getElementById('hasPassport');
+    const passportFields = document.getElementById('passportFields');
+    const hasBaggage = document.getElementById('hasBaggage');
+    const baggageFields = document.getElementById('baggageFields');
+    const bagajAgirlikInput = document.getElementById('bagajAgirlik');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // Kimlik No ve Telefon No alanlarına sadece rakam yazılmasını sağlar
+    ['kimlikNo', 'telefon'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/\D/g, '');
+      });
+    });
+
+    // Pasaport No alanında boşlukları temizler ve harfleri büyük harfe çevirir (maxlength="9" sınırı HTML'den gelir)
+    const pasaportNoEl = document.getElementById('pasaportNo');
+    pasaportNoEl.addEventListener('input', () => {
+      pasaportNoEl.value = pasaportNoEl.value.replace(/\s+/g, '').toUpperCase();
+    });
+
+    function yasHesapla(dogumStr) {
+      if (!dogumStr) return null;
+      const d = new Date(dogumStr + 'T00:00:00');
+      if (Number.isNaN(d.getTime())) return null;
+      const bugun = new Date();
+      let yas = bugun.getFullYear() - d.getFullYear();
+      const ayFark = bugun.getMonth() - d.getMonth();
+      if (ayFark < 0 || (ayFark === 0 && bugun.getDate() < d.getDate())) {
+        yas--;
+      }
+      return yas;
+    }
+
+    const pasaportNoInput = document.getElementById('pasaportNo');
+    const pasaportSonTarihInput = document.getElementById('pasaportSonTarih');
+    const bagajYeriSelect = document.getElementById('bagajYeri');
+    const bagajErr = document.getElementById('bagajErr');
+
+    function bugunTarihStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function bagajDurumuKontrol() {
+      bagajErr.textContent = '';
+      if (!hasBaggage.checked) return { gecerli: true };
+
+      const agirlik = Number(bagajAgirlikInput.value);
+      const secilenYer = bagajYeriSelect.value;
+
+      if (!bagajAgirlikInput.value || Number.isNaN(agirlik) || agirlik <= 0) {
+        bagajErr.textContent = 'Lütfen geçerli bir bagaj ağırlığı girin.';
+        return { gecerli: false, odak: bagajAgirlikInput };
+      }
+
+      if (agirlik > 32) {
+        bagajErr.textContent = 'Bagaj ağırlığı 32 kg sınırını aştığı için alınamaz.';
+        return { gecerli: false, odak: bagajAgirlikInput };
+      }
+
+      if (agirlik > 8 && secilenYer === 'Kabin') {
+        bagajErr.textContent = 'Bagaj ağırlığı 8 kg üzerinde olduğu için kabinden uçak altına geçilmesi gerekiyor.';
+        return { gecerli: false, odak: bagajYeriSelect };
+      }
+
+      if (!secilenYer) {
+        bagajErr.textContent = 'Lütfen bagajın bulunacağı yeri (Kabin veya Uçak Altı) seçin.';
+        return { gecerli: false, odak: bagajYeriSelect };
+      }
+
+      return { gecerli: true };
+    }
+
+    // Kullanıcı ağırlık veya yer değiştirdiğinde anlık uyarı göstersin
+    bagajAgirlikInput.addEventListener('input', bagajDurumuKontrol);
+    bagajYeriSelect.addEventListener('change', bagajDurumuKontrol);
+
+    // Örnek: kalkış ve varış kodlarından yurtdışı olup olmadığını kontrol etme
+    const YURTICI_KODLAR = new Set(['IST', 'SAW', 'ESB', 'ADB']);
+    function yurtdisiMi(ucusObj) {
+      if (!ucusObj) return false;
+      return !YURTICI_KODLAR.has(ucusObj.kalkis_havalimani_kod) || !YURTICI_KODLAR.has(ucusObj.varis_havalimani_kod);
+    }
+
+    // Örnek fiyat hesaplama fonksiyonu (özel servisler dahil değil -> 0 TL)
+    function fiyatHesapla({ ucus, kabin, havayolu, bagajVarMi, bagajAgirlik }) {
+      let tutar = 1200; // taban bilet ücreti
+
+      if (ucus && yurtdisiMi(ucus)) {
+        tutar += 2500;
+      } else if (ucus) {
+        tutar += (ucus.mesafe_km || 0) * 1.5;
+      }
+
+      if (kabin && kabin.kabin_sinifi === 'Business') {
+        tutar *= 1.8;
+      }
+
+      if (havayolu === 'Türk Havayolları') {
+        tutar += 350;
+      } else if (havayolu === 'Pegasus') {
+        tutar += 150;
+      }
+
+      if (bagajVarMi) {
+        const kg = Number(bagajAgirlik) || 0;
+        tutar += kg * 45;
+      }
+
+      return Math.round(tutar * 100) / 100;
+    }
 
     // Havayollarını doldur
     const havayollari = [...new Set(all('ucak').map(u => u.havayolu_ad))];
@@ -420,27 +541,33 @@
       });
     }
 
-    ucusSel.addEventListener('change', guncelleBosKoltuklar);
+    ucusSel.addEventListener('change', () => {
+      pasaportErr.textContent = '';
+      guncelleBosKoltuklar();
+    });
     kabinSel.addEventListener('change', guncelleBosKoltuklar);
 
-    const hasPassport = document.getElementById('hasPassport');
-    const passportFields = document.getElementById('passportFields');
     hasPassport.addEventListener('change', () => {
       passportFields.classList.toggle('active', hasPassport.checked);
+      if (hasPassport.checked) pasaportErr.textContent = '';
     });
 
-    const hasBaggage = document.getElementById('hasBaggage');
-    const baggageFields = document.getElementById('baggageFields');
     hasBaggage.addEventListener('change', () => {
       baggageFields.classList.toggle('active', hasBaggage.checked);
     });
 
+    dogumInput.addEventListener('change', () => {
+      yasErr.textContent = '';
+    });
+
     const form = document.getElementById('guestForm');
-    const statusMsg = document.getElementById('statusMsg');
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       statusMsg.className = 'status-msg';
+      statusMsg.textContent = '';
+      yasErr.textContent = '';
+      pasaportErr.textContent = '';
 
       const zorunluAlanlar = [
         'havayolu', 'ucusSecim',
@@ -459,7 +586,84 @@
         }
       }
 
-      statusMsg.textContent = 'Bilgiler kontrol edildi. Ödeme ekranı bağlantısı daha sonra eklenecek.';
+      const yas = yasHesapla(dogumInput.value);
+      if (yas === null || yas < 12) {
+        yasErr.textContent = 'Minimum yaş sınırı (12+) karşılanmıyor.';
+        statusMsg.textContent = 'Yaş sınırı nedeniyle ödemeye geçilemiyor.';
+        statusMsg.classList.add('error-msg');
+        dogumInput.focus();
+        return;
+      }
+
+      const secilenUcus = get('ucus_bilgileri', 'ucus_no', ucusSel.value);
+      const yurtdisi = yurtdisiMi(secilenUcus);
+      if (yurtdisi && !hasPassport.checked) {
+        pasaportErr.textContent = 'Yurtdışı seyahatleri için pasaport gereklidir';
+        statusMsg.textContent = 'Yurtdışı uçuşu için pasaport bilgisini girmeniz gerekiyor.';
+        statusMsg.classList.add('error-msg');
+        hasPassport.focus();
+        return;
+      }
+
+          if (hasPassport.checked) {
+      const pNo = pasaportNoInput.value.trim();
+      const pTarih = pasaportSonTarihInput.value;
+      const bugun = bugunTarihStr();
+      const ucusTarihi = secilenUcus && secilenUcus.planlanan_kalkis
+        ? secilenUcus.planlanan_kalkis.slice(0, 10)
+        : null;
+
+      if (pNo.length !== 9) {
+        pasaportErr.textContent = 'Pasaport numarası tam 9 haneli olmalıdır.';
+        statusMsg.textContent = 'Pasaport numarası kısıtı sağlanamıyor.';
+        statusMsg.classList.add('error-msg');
+        pasaportNoInput.focus();
+        return;
+      }
+
+      if (!pTarih) {
+        pasaportErr.textContent = 'Pasaport son geçerlilik tarihi zorunludur.';
+        statusMsg.textContent = 'Pasaport geçerlilik tarihi eksik.';
+        statusMsg.classList.add('error-msg');
+        pasaportSonTarihInput.focus();
+        return;
+      }
+
+      if (pTarih < bugun) {
+        pasaportErr.textContent = 'Pasaport belgesi son geçerlilik tarihi bugünden önce olamaz.';
+        statusMsg.textContent = 'Geçersiz pasaport son geçerlilik tarihi.';
+        statusMsg.classList.add('error-msg');
+        pasaportSonTarihInput.focus();
+        return;
+      }
+
+      if (ucusTarihi && pTarih < ucusTarihi) {
+        pasaportErr.textContent = `Pasaport son geçerlilik tarihi uçuş tarihinden (${ucusTarihi}) ileri bir tarihte olmalıdır.`;
+        statusMsg.textContent = 'Pasaport geçerlilik süresi uçuş tarihini kapsamıyor.';
+        statusMsg.classList.add('error-msg');
+        pasaportSonTarihInput.focus();
+        return;
+      }
+    }
+
+    const bagajKontrol = bagajDurumuKontrol();
+    if (!bagajKontrol.gecerli) {
+      statusMsg.textContent = bagajErr.textContent;
+      statusMsg.classList.add('error-msg');
+      if (bagajKontrol.odak) bagajKontrol.odak.focus();
+      return;
+      }
+
+      const secilenKabin = get('kabin', 'kabin_id', Number(kabinSel.value));
+      const hesaplananTutar = fiyatHesapla({
+        ucus: secilenUcus,
+        kabin: secilenKabin,
+        havayolu: havayoluSel.value,
+        bagajVarMi: hasBaggage.checked,
+        bagajAgirlik: bagajAgirlikInput.value
+      });
+
+      statusMsg.textContent = `Bilgiler doğrulandı. Tahmini tutar: ${hesaplananTutar.toLocaleString('tr-TR')} TL — Ödeme ekranı bağlantısı daha sonra eklenecek.`;
     });
   </script>
 </body>
