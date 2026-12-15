@@ -361,8 +361,34 @@
     const statusMsg = document.getElementById('statusMsg');
 
     const TASLAK_KEY = 'misafir_taslak';
+    const ODEME_BITTI_KEY = 'odeme_tamamlandi';
 
-    function taslagiKaydet(ekBilgi = {}) {
+    function ucuslariDoldur(firmaAdi) {
+      ucusSel.innerHTML = '<option value="">Seçiniz...</option>';
+      koltukSel.innerHTML = '<option value="">Önce uçuş ve kabin seçiniz...</option>';
+
+      if (!firmaAdi) return;
+
+      const firmaKuyruklar = new Set(
+        all('ucak').filter(u => u.havayolu_ad === firmaAdi).map(u => u.kuyruk_kodu)
+      );
+      const uygunUcuslar = all('ucus_bilgileri').filter(f => firmaKuyruklar.has(f.kuyruk_kodu));
+
+      uygunUcuslar.forEach(f => {
+        const kalkis = get('havalimani', 'havalimani_kod', f.kalkis_havalimani_kod);
+        const varis = get('havalimani', 'havalimani_kod', f.varis_havalimani_kod);
+        const opt = document.createElement('option');
+        opt.value = f.ucus_no;
+        opt.textContent = `${f.ucus_no}: ${f.kalkis_havalimani_kod} (${kalkis ? kalkis.havalimani_ad : ''}) → ${f.varis_havalimani_kod} (${varis ? varis.havalimani_ad : ''})`;
+        ucusSel.appendChild(opt);
+      });
+    }
+
+    havayoluSel.addEventListener('change', () => {
+      ucuslariDoldur(havayoluSel.value);
+    });
+
+    function taslagiKaydet() {
       const secilenServisler = Array.from(
         document.querySelectorAll('input[name="ozelServis"]:checked')
       ).map(cb => cb.value);
@@ -388,21 +414,19 @@
         hasBaggage: hasBaggage.checked,
         bagaj_agirlik: bagajAgirlikInput.value,
         bagaj_yeri: bagajYeriSelect.value,
-        ozel_servisler: secilenServisler,
-        ...ekBilgi
+        ozel_servisler: secilenServisler
       };
 
       sessionStorage.setItem(TASLAK_KEY, JSON.stringify(taslak));
     }
 
     function taslagiYukle() {
-      // Ödeme tamamlanıp geri dönüldüyse (veya yeni giriş açıldıysa) temiz başla
-      if (sessionStorage.getItem('odeme_tamamlandi') === '1') {
-        sessionStorage.removeItem('odeme_tamamlandi');
+      if (sessionStorage.getItem(ODEME_BITTI_KEY) === '1') {
+        sessionStorage.removeItem(ODEME_BITTI_KEY);
         sessionStorage.removeItem(TASLAK_KEY);
         return;
       }
-      
+
       const rawTaslak = sessionStorage.getItem(TASLAK_KEY);
       if (!rawTaslak) return;
 
@@ -410,18 +434,15 @@
 
       if (t.havayolu) {
         havayoluSel.value = t.havayolu;
-        havayoluSel.dispatchEvent(new Event('change'));
+        ucuslariDoldur(t.havayolu);
       }
-
       if (t.ucus_no) {
         ucusSel.value = t.ucus_no;
       }
-
       if (t.kabin_id) {
         kabinSel.value = t.kabin_id;
       }
 
-      // Uçuş ve kabin seçildikten sonra boş koltukları doldurup eski seçimi geri yaz
       guncelleBosKoltuklar();
       if (t.koltuk_no) {
         koltukSel.value = t.koltuk_no;
@@ -456,12 +477,9 @@
       }
     }
 
-    // Sayfa ilk açıldığında taslak varsa yükle
-    taslagiYukle();
-
     document.getElementById('btnAnaDonus').addEventListener('click', () => {
-      sessionStorage.removeItem('misafir_taslak');
-      sessionStorage.removeItem('odeme_tamamlandi');
+      sessionStorage.removeItem(TASLAK_KEY);
+      sessionStorage.removeItem(ODEME_BITTI_KEY);
     });
 
     // Kimlik No ve Telefon No alanlarına sadece rakam yazılmasını sağlar
@@ -589,6 +607,9 @@
       opt.textContent = `${k.kabin_sinifi} — ${k.paket_adi}`;
       kabinSel.appendChild(opt);
     });
+
+    // Sayfa açılışında tüm element ve seçenekler hazır olduktan sonra taslağı yükle
+    taslagiYukle();
 
     // Havayolu seçilince ilgili uçuşları (nereden -> nereye) listele
     havayoluSel.addEventListener('change', () => {
@@ -799,6 +820,10 @@
         ozel_servisler: secilenServisler,
         toplam_fiyat: hesaplananTutar
       };
+
+      sessionStorage.setItem('misafir_siparis', JSON.stringify(siparisVerisi));
+      taslagiKaydet();
+      window.location.href = 'odeme.html';
 
       sessionStorage.setItem('misafir_siparis', JSON.stringify(siparisVerisi));
       window.location.href = 'odeme.html';
