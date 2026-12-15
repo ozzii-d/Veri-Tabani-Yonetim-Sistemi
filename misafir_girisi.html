@@ -134,7 +134,7 @@
         <h1 style="margin:0;">Misafir Girişi</h1>
         <small style="color:var(--muted);">Üyelik gerektirmeden uçuş ve yolcu bilgilerinizi girin</small>
       </div>
-      <a class="btn-back" href="ucus_sistemi.html">Geri Dön</a>
+      <a id="btnAnaDonus" class="btn-back" href="/">Geri Dön</a>
     </div>
 
     <form id="guestForm" novalidate>
@@ -360,6 +360,128 @@
     const bagajAgirlikInput = document.getElementById('bagajAgirlik');
     const statusMsg = document.getElementById('statusMsg');
 
+    const TASLAK_KEY = 'misafir_taslak';
+    const ODEME_BITTI_KEY = 'odeme_tamamlandi';
+
+    function ucuslariDoldur(firmaAdi) {
+      ucusSel.innerHTML = '<option value="">Seçiniz...</option>';
+      koltukSel.innerHTML = '<option value="">Önce uçuş ve kabin seçiniz...</option>';
+
+      if (!firmaAdi) return;
+
+      const firmaKuyruklar = new Set(
+        all('ucak').filter(u => u.havayolu_ad === firmaAdi).map(u => u.kuyruk_kodu)
+      );
+      const uygunUcuslar = all('ucus_bilgileri').filter(f => firmaKuyruklar.has(f.kuyruk_kodu));
+
+      uygunUcuslar.forEach(f => {
+        const kalkis = get('havalimani', 'havalimani_kod', f.kalkis_havalimani_kod);
+        const varis = get('havalimani', 'havalimani_kod', f.varis_havalimani_kod);
+        const opt = document.createElement('option');
+        opt.value = f.ucus_no;
+        opt.textContent = `${f.ucus_no}: ${f.kalkis_havalimani_kod} (${kalkis ? kalkis.havalimani_ad : ''}) → ${f.varis_havalimani_kod} (${varis ? varis.havalimani_ad : ''})`;
+        ucusSel.appendChild(opt);
+      });
+    }
+
+    havayoluSel.addEventListener('change', () => {
+      ucuslariDoldur(havayoluSel.value);
+    });
+
+    function taslagiKaydet() {
+      const secilenServisler = Array.from(
+        document.querySelectorAll('input[name="ozelServis"]:checked')
+      ).map(cb => cb.value);
+
+      const taslak = {
+        havayolu: havayoluSel.value,
+        ucus_no: ucusSel.value,
+        kabin_id: kabinSel.value,
+        koltuk_no: koltukSel.value,
+        ad: document.getElementById('ad').value,
+        soyad: document.getElementById('soyad').value,
+        dogum_tarihi: dogumInput.value,
+        cinsiyet: document.getElementById('cinsiyet').value,
+        uyruk: document.getElementById('uyruk').value,
+        kimlik_no: document.getElementById('kimlikNo').value,
+        eposta: document.getElementById('eposta').value,
+        telefon_no: document.getElementById('telefon').value,
+        hasPassport: hasPassport.checked,
+        pasaport_no: pasaportNoInput.value,
+        pasaport_ulke: document.getElementById('pasaportUlke').value,
+        pasaport_son_tarih: pasaportSonTarihInput.value,
+        pasaport_tur: document.getElementById('pasaportTur').value,
+        hasBaggage: hasBaggage.checked,
+        bagaj_agirlik: bagajAgirlikInput.value,
+        bagaj_yeri: bagajYeriSelect.value,
+        ozel_servisler: secilenServisler
+      };
+
+      sessionStorage.setItem(TASLAK_KEY, JSON.stringify(taslak));
+    }
+
+    function taslagiYukle() {
+      if (sessionStorage.getItem(ODEME_BITTI_KEY) === '1') {
+        sessionStorage.removeItem(ODEME_BITTI_KEY);
+        sessionStorage.removeItem(TASLAK_KEY);
+        return;
+      }
+
+      const rawTaslak = sessionStorage.getItem(TASLAK_KEY);
+      if (!rawTaslak) return;
+
+      const t = JSON.parse(rawTaslak);
+
+      if (t.havayolu) {
+        havayoluSel.value = t.havayolu;
+        ucuslariDoldur(t.havayolu);
+      }
+      if (t.ucus_no) {
+        ucusSel.value = t.ucus_no;
+      }
+      if (t.kabin_id) {
+        kabinSel.value = t.kabin_id;
+      }
+
+      guncelleBosKoltuklar();
+      if (t.koltuk_no) {
+        koltukSel.value = t.koltuk_no;
+      }
+
+      document.getElementById('ad').value = t.ad || '';
+      document.getElementById('soyad').value = t.soyad || '';
+      dogumInput.value = t.dogum_tarihi || '';
+      document.getElementById('cinsiyet').value = t.cinsiyet || '';
+      document.getElementById('uyruk').value = t.uyruk || '';
+      document.getElementById('kimlikNo').value = t.kimlik_no || '';
+      document.getElementById('eposta').value = t.eposta || '';
+      document.getElementById('telefon').value = t.telefon_no || '';
+
+      hasPassport.checked = Boolean(t.hasPassport);
+      passportFields.classList.toggle('active', hasPassport.checked);
+      pasaportNoInput.value = t.pasaport_no || '';
+      document.getElementById('pasaportUlke').value = t.pasaport_ulke || '';
+      pasaportSonTarihInput.value = t.pasaport_son_tarih || '';
+      document.getElementById('pasaportTur').value = t.pasaport_tur || '';
+
+      hasBaggage.checked = Boolean(t.hasBaggage);
+      baggageFields.classList.toggle('active', hasBaggage.checked);
+      bagajAgirlikInput.value = t.bagaj_agirlik || '';
+      bagajYeriSelect.value = t.bagaj_yeri || '';
+
+      if (Array.isArray(t.ozel_servisler)) {
+        const setServis = new Set(t.ozel_servisler);
+        document.querySelectorAll('input[name="ozelServis"]').forEach(cb => {
+          cb.checked = setServis.has(cb.value);
+        });
+      }
+    }
+
+    document.getElementById('btnAnaDonus').addEventListener('click', () => {
+      sessionStorage.removeItem(TASLAK_KEY);
+      sessionStorage.removeItem(ODEME_BITTI_KEY);
+    });
+
     // Kimlik No ve Telefon No alanlarına sadece rakam yazılmasını sağlar
     ['kimlikNo', 'telefon'].forEach(id => {
       const el = document.getElementById(id);
@@ -485,6 +607,9 @@
       opt.textContent = `${k.kabin_sinifi} — ${k.paket_adi}`;
       kabinSel.appendChild(opt);
     });
+
+    // Sayfa açılışında tüm element ve seçenekler hazır olduktan sonra taslağı yükle
+    taslagiYukle();
 
     // Havayolu seçilince ilgili uçuşları (nereden -> nereye) listele
     havayoluSel.addEventListener('change', () => {
@@ -663,7 +788,45 @@
         bagajAgirlik: bagajAgirlikInput.value
       });
 
-      statusMsg.textContent = `Bilgiler doğrulandı. Tahmini tutar: ${hesaplananTutar.toLocaleString('tr-TR')} TL — Ödeme ekranı bağlantısı daha sonra eklenecek.`;
+      const secilenServisler = Array.from(
+        document.querySelectorAll('input[name="ozelServis"]:checked')
+      ).map(cb => cb.value);
+
+      const siparisVerisi = {
+        havayolu: havayoluSel.value,
+        ucus_no: ucusSel.value,
+        kabin_id: Number(kabinSel.value),
+        koltuk_no: koltukSel.value,
+        kisisel: {
+          kimlik_no: document.getElementById('kimlikNo').value.trim(),
+          ad: document.getElementById('ad').value.trim(),
+          soyad: document.getElementById('soyad').value.trim(),
+          dogum_tarihi: dogumInput.value,
+          cinsiyet: document.getElementById('cinsiyet').value,
+          uyruk: document.getElementById('uyruk').value.trim().toUpperCase(),
+          eposta: document.getElementById('eposta').value.trim(),
+          telefon_no: document.getElementById('telefon').value.trim()
+        },
+        pasaport: hasPassport.checked ? {
+          pasaport_no: pasaportNoInput.value.trim(),
+          belgeyi_veren_ulke: document.getElementById('pasaportUlke').value.trim().toUpperCase(),
+          belge_son_gecerlilik_tarihi: pasaportSonTarihInput.value,
+          pasaport_turu: document.getElementById('pasaportTur').value
+        } : null,
+        bagaj: hasBaggage.checked ? {
+          bagaj_agirligi: Number(bagajAgirlikInput.value),
+          bagaj_yeri: bagajYeriSelect.value
+        } : null,
+        ozel_servisler: secilenServisler,
+        toplam_fiyat: hesaplananTutar
+      };
+
+      sessionStorage.setItem('misafir_siparis', JSON.stringify(siparisVerisi));
+      taslagiKaydet();
+      window.location.href = 'odeme.html';
+
+      sessionStorage.setItem('misafir_siparis', JSON.stringify(siparisVerisi));
+      window.location.href = 'odeme.html';
     });
   </script>
 </body>
