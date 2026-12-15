@@ -12,6 +12,7 @@
       --muted: #5c6b85;
       --border: #d8e2f0;
       --primary: #1d4ed8;
+      --primary-dark: #153eaa;
       --accent: #ffb547;
       --ok: #0b7a5e;
       --danger: #c2334d;
@@ -116,7 +117,249 @@
 
     .status-msg { margin-top: 12px; font-size: 0.95rem; color: var(--muted); }
     .error-msg { color: var(--danger); font-weight: 700; }
-    .ok-msg { color: var(--ok); font-weight: 700; }
+
+    /* Yatay Biniş Kartı Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 33, 61, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 820px;
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      border: 1px solid var(--border);
+    }
+
+    .bp-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bp-header-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .bp-onay {
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .bp-horizontal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20px 175px;
+      align-items: stretch;
+      background: #fff;
+    }
+
+    .bp-bottom-notice {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: #f4f8fd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+   .bp-main {
+      min-width: 0;
+      padding: 18px 22px;
+    }
+
+    .bp-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bp-city-block {
+      min-width: 110px;
+    }
+
+    .bp-city-block.right {
+      text-align: right;
+    }
+
+    .bp-iata {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .bp-city-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .bp-flight-code {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .bp-plane-line {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+    }
+
+    .bp-plane-line::before,
+    .bp-plane-line::after {
+      content: "";
+      flex: 1;
+      border-top: 2px dashed #93c5fd;
+    }
+
+    .bp-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 14px;
+    }
+
+    .bp-meta-item small {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .bp-meta-item strong {
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .bp-divider {
+      border-left: 2px dashed #cbd5e1;
+      margin: 18px 0;
+    }
+
+    .bp-divider::before,
+    .bp-divider::after {
+      content: none;
+    }
+
+    .bp-divider::before { top: -27px; }
+    .bp-divider::after { bottom: -27px; }
+
+    .bp-qr-side {
+      min-width: 0;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #f8fbff;
+    }
+
+    .bp-qr-box {
+      width: 104px;
+      height: 104px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bp-qr-box svg {
+      width: 88px;
+      height: 88px;
+    }
+
+    .bp-qr-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+
+    .bp-note {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .btn-home {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 680px) {
+      .bp-horizontal {
+        grid-template-columns: 1fr;
+      }
+      .bp-divider {
+        display: none;
+      }
+      .bp-qr-side {
+        border-top: 2px dashed #cbd5e1;
+      }
+      .bp-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+        .bp-duration-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        white-space: nowrap;
+      }
+
+      .bp-duration {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+    }
   </style>
 </head>
 <body>
@@ -192,6 +435,117 @@
     </form>
   </div>
 
+  <!-- Yatay Biniş Kartı Popup -->
+  <div id="biletModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bpTitle">
+    <div class="modal-box">
+      <div class="bp-header">
+        <span id="bpTitle" class="bp-header-title">BOARDING PASS • BİNİŞ KARTI</span>
+        <span id="bpOnayKodu" class="bp-onay">ONAY: —</span>
+      </div>
+
+      <div class="bp-horizontal">
+        <div class="bp-main">
+          <div class="bp-route">
+            <div class="bp-city-block">
+              <div id="bpKalkisKod" class="bp-iata">—</div>
+              <div id="bpKalkisAd" class="bp-city-name">Kalkış</div>
+              <div id="bpKalkisZaman" class="bp-flight-code">—</div>
+            </div>
+
+            <div class="bp-plane-line" aria-hidden="true">
+              <div class="bp-duration-wrap">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                </svg>
+                <span id="bpSure" class="bp-duration">—</span>
+              </div>
+            </div>
+
+            <div class="bp-city-block right">
+              <div id="bpVarisKod" class="bp-iata">—</div>
+              <div id="bpVarisAd" class="bp-city-name">Varış</div>
+              <div id="bpVarisZaman" class="bp-flight-code">—</div>
+            </div>
+          </div>
+
+          <div class="bp-meta-grid">
+            <div class="bp-meta-item">
+              <small>Ad Soyad</small>
+              <strong id="bpAdSoyad">—</strong>
+            </div>
+            <div class="bp-meta-item">
+              <small>PNR</small>
+              <strong id="bpPnr">—</strong>
+            </div>
+            <div class="bp-meta-item">
+              <small>Uçak</small>
+              <strong id="bpUcak">—</strong>
+            </div>
+            <div class="bp-meta-item">
+              <small>Kabin</small>
+              <strong id="bpKabin">—</strong>
+            </div>
+            <div class="bp-meta-item">
+              <small>Koltuk</small>
+              <strong id="bpKoltuk">—</strong>
+            </div>
+            <div class="bp-meta-item">
+              <small>Bagaj</small>
+              <strong id="bpBagaj">—</strong>
+            </div>
+            <div class="bp-meta-item">
+              <small>Gate</small>
+              <strong id="bpGate">—</strong>
+            </div>
+            <div class="bp-meta-item">
+              <small>Uçuş No</small>
+              <strong id="bpUcusNo">—</strong>
+            </div>
+          </div>
+
+          <!-- Görselde QR'ın durduğu alt yatay alan: yeşil yazı ve altında ortalı buton -->
+          <div class="bp-bottom-notice">
+            <p class="bp-note">Ödeme işlemi tamamlanmıştır. Biletinizi ana sayfadan aratarak bulabilirsiniz.</p>
+            <a class="btn-home" href="/">Ana Sayfaya Dön</a>
+          </div>
+        </div>
+
+        <div class="bp-divider" aria-hidden="true"></div>
+
+        <!-- Sağ sütun: yalnızca QR -->
+        <div class="bp-qr-side">
+          <div class="bp-qr-box">
+            <svg viewBox="0 0 100 100" width="96" height="96" aria-label="Biniş Kartı QR Kodu">
+              <rect width="100" height="100" fill="#ffffff"/>
+              <rect x="8" y="8" width="28" height="28" fill="none" stroke="#14213d" stroke-width="6"/>
+              <rect x="16" y="16" width="12" height="12" fill="#14213d"/>
+              <rect x="64" y="8" width="28" height="28" fill="none" stroke="#14213d" stroke-width="6"/>
+              <rect x="72" y="16" width="12" height="12" fill="#14213d"/>
+              <rect x="8" y="64" width="28" height="28" fill="none" stroke="#14213d" stroke-width="6"/>
+              <rect x="16" y="72" width="12" height="12" fill="#14213d"/>
+              <rect x="44" y="10" width="6" height="6" fill="#14213d"/>
+              <rect x="52" y="18" width="6" height="10" fill="#14213d"/>
+              <rect x="44" y="30" width="12" height="6" fill="#14213d"/>
+              <rect x="10" y="44" width="10" height="6" fill="#14213d"/>
+              <rect x="24" y="48" width="8" height="8" fill="#14213d"/>
+              <rect x="38" y="44" width="10" height="10" fill="#14213d"/>
+              <rect x="54" y="46" width="14" height="6" fill="#14213d"/>
+              <rect x="74" y="44" width="16" height="8" fill="#14213d"/>
+              <rect x="46" y="60" width="8" height="12" fill="#14213d"/>
+              <rect x="60" y="58" width="10" height="8" fill="#14213d"/>
+              <rect x="76" y="58" width="14" height="14" fill="#14213d"/>
+              <rect x="44" y="78" width="14" height="12" fill="#14213d"/>
+              <rect x="64" y="74" width="8" height="16" fill="#14213d"/>
+              <rect x="78" y="78" width="12" height="12" fill="#14213d"/>
+            </svg>
+          </div>
+          <span class="bp-qr-label">QR PASS</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <script>
     const rawSiparis = sessionStorage.getItem('misafir_siparis');
     const rawDB = sessionStorage.getItem('ucus_db');
@@ -203,6 +557,7 @@
     const siparis = JSON.parse(rawSiparis);
     const DB = rawDB ? JSON.parse(rawDB) : null;
     const all = n => (DB && DB[n]) ? DB[n].r.map(r => Object.fromEntries(DB[n].c.map((c, i) => [c, r[i]]))) : [];
+    const get = (n, k, v) => all(n).find(x => x[k] === v);
 
     document.getElementById('ozetYolcu').textContent = `${siparis.kisisel.ad} ${siparis.kisisel.soyad}`;
     document.getElementById('ozetUcus').textContent = `${siparis.havayolu} — ${siparis.ucus_no} (Koltuk: ${siparis.koltuk_no})`;
@@ -214,6 +569,7 @@
     const paymentForm = document.getElementById('paymentForm');
     const payStatus = document.getElementById('payStatus');
     const submitBtn = paymentForm.querySelector('button[type="submit"]');
+    const biletModal = document.getElementById('biletModal');
 
     let odemeTamamlandi = false;
 
@@ -231,19 +587,14 @@
       sonKullanmaInput.value = v;
     });
 
-    // AA/YY değerinin sistem tarihine göre ileri bir son kullanma tarihi olup olmadığını kontrol eder
     function kartTarihiGecerliMi(aaYy) {
       const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(aaYy);
       if (!match) return false;
 
-      const ay = Number(match[1]); // 1..12
+      const ay = Number(match[1]);
       const yil = 2000 + Number(match[2]);
-
-      // Girilen ayın son günü (00. gün bir sonraki ayın 0. günü = o ayın son günü, saat 23:59:59.999)
       const aySonu = new Date(yil, ay, 0, 23, 59, 59, 999);
-      const simdi = new Date();
-
-      return aySonu >= simdi;
+      return aySonu >= new Date();
     }
 
     function benzersizBankaOnayKoduUret() {
@@ -266,11 +617,120 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
+    function ucusZamaniFormatla(deger) {
+      if (!deger) return '—';
+      const normalized = String(deger).trim().replace(' ', 'T');
+      const d = new Date(normalized);
+      if (Number.isNaN(d.getTime())) return String(deger);
+      return d.toLocaleString('tr-TR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function seferSuresiFormatla(ucusObj) {
+      if (!ucusObj) return '—';
+
+      const kalkisRaw = ucusObj.planlanan_kalkis || ucusObj.kalkis_zamani;
+      const varisRaw = ucusObj.planlanan_varis || ucusObj.varis_zamani;
+
+      let toplamDakika = null;
+
+      if (kalkisRaw && varisRaw) {
+        const t1 = new Date(String(kalkisRaw).trim().replace(' ', 'T')).getTime();
+        const t2 = new Date(String(varisRaw).trim().replace(' ', 'T')).getTime();
+        if (!Number.isNaN(t1) && !Number.isNaN(t2) && t2 > t1) {
+          toplamDakika = Math.round((t2 - t1) / 60000);
+        }
+      }
+
+      if (toplamDakika === null) {
+        const hazirDakika = Number(ucusObj.sure_dk ?? ucusObj.ucus_suresi_dk ?? ucusObj.sefer_suresi_dk);
+        if (!Number.isNaN(hazirDakika) && hazirDakika > 0) {
+          toplamDakika = Math.round(hazirDakika);
+        }
+      }
+
+      if (toplamDakika === null) return '—';
+
+      const saat = Math.floor(toplamDakika / 60);
+      const dakika = toplamDakika % 60;
+
+      if (saat > 0 && dakika > 0) return `${saat} Saat ${dakika} Dakika`;
+      if (saat > 0) return `${saat} Saat`;
+      return `${dakika} Dakika`;
+    }
+
+    function benzersizPnrUret() {
+      const mevcutPnrler = new Set([
+        ...all('rezervasyon').map(r => String(r.pnr_kodu || r.pnr || '').toUpperCase()),
+        ...all('bilet_bilgileri').map(b => String(b.pnr_kodu || b.pnr || '').toUpperCase())
+      ]);
+      const karakterler = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let pnr = '';
+      do {
+        pnr = '';
+        for (let i = 0; i < 6; i++) {
+          pnr += karakterler[Math.floor(Math.random() * karakterler.length)];
+        }
+      } while (mevcutPnrler.has(pnr));
+      return pnr;
+    }
+
+    function bagajOzetiFormatla(bagajObj) {
+      if (!bagajObj || !bagajObj.bagaj_yeri) return 'Bagaj Yok';
+      const agirlikMetni = bagajObj.bagaj_agirligi ? ` (${bagajObj.bagaj_agirligi} kg)` : '';
+      return `${bagajObj.bagaj_yeri}${agirlikMetni}`;
+    }
+
+    function binisKartiPopupAc(kayitPaketi) {
+      const ucus = get('ucus_bilgileri', 'ucus_no', siparis.ucus_no) || {};
+      const kalkis = get('havalimani', 'havalimani_kod', ucus.kalkis_havalimani_kod) || {};
+      const varis = get('havalimani', 'havalimani_kod', ucus.varis_havalimani_kod) || {};
+      const ucak = get('ucak', 'kuyruk_kodu', ucus.kuyruk_kodu) || {};
+      const kabin = get('kabin', 'kabin_id', Number(siparis.kabin_id)) || {};
+
+      const ucakMetni = [ucak.ucak_model || ucak.model || ucak.kuyruk_kodu, siparis.havayolu]
+        .filter(Boolean)
+        .join(' • ') || '—';
+
+      const kabinMetni = [kabin.kabin_sinifi, kabin.paket_adi]
+        .filter(Boolean)
+        .join(' — ') || '—';
+
+      const gateMetni = ucus.gate || ucus.kapi_no || 'G04';
+
+      document.getElementById('bpOnayKodu').textContent = `ONAY: ${kayitPaketi.fiyatlandirma.banka_onay_kodu}`;
+      document.getElementById('bpKalkisKod').textContent = ucus.kalkis_havalimani_kod || '—';
+      document.getElementById('bpKalkisAd').textContent = kalkis.havalimani_ad || kalkis.sehir || 'Kalkış';
+      document.getElementById('bpVarisKod').textContent = ucus.varis_havalimani_kod || '—';
+      document.getElementById('bpVarisAd').textContent = varis.havalimani_ad || varis.sehir || 'Varış';
+      document.getElementById('bpAdSoyad').textContent = `${siparis.kisisel.ad} ${siparis.kisisel.soyad}`;
+      document.getElementById('bpUcak').textContent = ucakMetni;
+      document.getElementById('bpKabin').textContent = kabinMetni;
+      document.getElementById('bpKoltuk').textContent = siparis.koltuk_no || '—';
+      document.getElementById('bpGate').textContent = gateMetni;
+      document.getElementById('bpUcusNo').textContent = siparis.ucus_no || '—';
+      document.getElementById('bpKalkisZaman').textContent =
+        `Kalkış: ${ucusZamaniFormatla(ucus.planlanan_kalkis || ucus.kalkis_zamani)}`;
+      document.getElementById('bpVarisZaman').textContent =
+        `Varış: ${ucusZamaniFormatla(ucus.planlanan_varis || ucus.varis_zamani)}`;
+      document.getElementById('bpSure').textContent = seferSuresiFormatla(ucus);
+      document.getElementById('bpPnr').textContent = kayitPaketi.pnr_kodu || '—';
+      document.getElementById('bpBagaj').textContent = bagajOzetiFormatla(siparis.bagaj);
+
+      biletModal.classList.add('open');
+    }
+
     paymentForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (odemeTamamlandi) return;
 
       payStatus.className = 'status-msg';
+      payStatus.textContent = '';
 
       const kartTipi = document.getElementById('kartTipi').value;
       const kartNo = kartNoInput.value.trim();
@@ -305,7 +765,10 @@
         return;
       }
 
+      const pnrKodu = benzersizPnrUret();
+
       const kayitPaketi = {
+        pnr_kodu: pnrKodu,
         kart: {
           kart_no: kartNo,
           kart_tipi: kartTipi
@@ -328,13 +791,8 @@
       submitBtn.textContent = 'Ödeme Tamamlandı';
       submitBtn.style.opacity = '0.65';
       submitBtn.style.cursor = 'not-allowed';
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Ödeme Tamamlandı';
-      submitBtn.style.opacity = '0.65';
-      submitBtn.style.cursor = 'not-allowed';
 
-      payStatus.classList.add('ok-msg');
-      payStatus.textContent = `Ödeme doğrulandı! Ödeme ID: ${kayitPaketi.fiyatlandirma.odeme_id}, Banka Onay Kodu: ${kayitPaketi.fiyatlandirma.banka_onay_kodu}, İşlem Zamanı: ${kayitPaketi.fiyatlandirma.islem_zamani}`;
+      binisKartiPopupAc(kayitPaketi);
     });
   </script>
 </body>
