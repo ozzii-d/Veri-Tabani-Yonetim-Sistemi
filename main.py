@@ -97,6 +97,11 @@ def misafir_girisi_sayfasi():
 def ucus_sistemi_sayfasi():
     return FileResponse(BASE_DIR / "ucus_sistemi.html")
 
+@app.get("/odeme.html", include_in_schema=False)
+def odeme_sayfasi():
+    """Ödeme HTML arayüzünü sunar."""
+    return FileResponse(BASE_DIR / "odeme.html")
+
 @app.get("/api/db")
 def tum_verileri_getir():
     """Veritabanındaki 17 tabloyu okuyup arayüzün beklediği {c, r} formatında döndürür."""

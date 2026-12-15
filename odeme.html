@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ödeme Ekranı — Uçuş Bileti Sistemi</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --text: #14213d;
+      --muted: #5c6b85;
+      --border: #d8e2f0;
+      --primary: #1d4ed8;
+      --accent: #ffb547;
+      --ok: #0b7a5e;
+      --danger: #c2334d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .btn-back {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    .total-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.9rem; font-weight: 600; }
+    .req { color: var(--danger); }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #14213d;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-msg { margin-top: 12px; font-size: 0.95rem; color: var(--muted); }
+    .error-msg { color: var(--danger); font-weight: 700; }
+    .ok-msg { color: var(--ok); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1 style="margin:0;">Ödeme Ekranı</h1>
+        <small style="color:var(--muted);">Kart bilgilerinizi girerek işleminizi tamamlayın</small>
+      </div>
+      <a class="btn-back" href="misafir_girisi.html">Geri Dön</a>
+    </div>
+
+    <!-- Sipariş ve Tutar Özeti -->
+    <section class="card">
+      <h2>Ödeme Özeti</h2>
+      <div class="summary-row">
+        <span>Yolcu</span>
+        <strong id="ozetYolcu">—</strong>
+      </div>
+      <div class="summary-row">
+        <span>Uçuş / Koltuk</span>
+        <strong id="ozetUcus">—</strong>
+      </div>
+      <div class="summary-row">
+        <span>Ödenecek Toplam Tutar</span>
+        <span id="ozetTutar" class="total-price">0,00 TL</span>
+      </div>
+    </section>
+
+    <!-- Kart Bilgileri Formu -->
+    <form id="paymentForm" class="card" novalidate>
+      <h2>Kart Bilgileri</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="kartTipi">Kart Tipi <span class="req">*</span></label>
+          <select id="kartTipi" name="kartTipi" required>
+            <option value="">Seçiniz...</option>
+            <option value="Mastercard">Mastercard</option>
+            <option value="Troy">Troy</option>
+            <option value="Visa">Visa</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="kartNo">Kart Numarası (16 Hane) <span class="req">*</span></label>
+          <input type="text" id="kartNo" name="kartNo" maxlength="16" inputmode="numeric" placeholder="16 haneli kart numarası" required />
+        </div>
+
+        <div class="field">
+          <label for="kartSahibi">Kart Sahibi Adı Soyadı <span class="req">*</span></label>
+          <input type="text" id="kartSahibi" name="kartSahibi" placeholder="Ad Soyad" required />
+        </div>
+
+        <div class="field">
+          <label for="sonKullanma">Son Kullanma Tarihi (AA/YY) <span class="req">*</span></label>
+          <input type="text" id="sonKullanma" name="sonKullanma" maxlength="5" placeholder="AA/YY" required />
+        </div>
+
+        <div class="field">
+          <label for="cvv">Güvenlik Numarası (CVV) <span class="req">*</span></label>
+          <input type="password" id="cvv" name="cvv" maxlength="3" inputmode="numeric" placeholder="3 hane" required />
+        </div>
+      </div>
+
+      <small style="display:block; margin-top:12px; color:var(--muted);">
+        Not: Güvenliğiniz için kart sahibi adı, son kullanma tarihi ve CVV sistemde saklanmaz.
+      </small>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Ödemeyi Tamamla</button>
+      </div>
+      <div id="payStatus" class="status-msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const rawSiparis = sessionStorage.getItem('misafir_siparis');
+    const rawDB = sessionStorage.getItem('ucus_db');
+
+    if (!rawSiparis) {
+      window.location.href = 'misafir_girisi.html';
+    }
+
+    const siparis = JSON.parse(rawSiparis);
+    const DB = rawDB ? JSON.parse(rawDB) : null;
+    const all = n => (DB && DB[n]) ? DB[n].r.map(r => Object.fromEntries(DB[n].c.map((c, i) => [c, r[i]]))) : [];
+
+    document.getElementById('ozetYolcu').textContent = `${siparis.kisisel.ad} ${siparis.kisisel.soyad}`;
+    document.getElementById('ozetUcus').textContent = `${siparis.havayolu} — ${siparis.ucus_no} (Koltuk: ${siparis.koltuk_no})`;
+    document.getElementById('ozetTutar').textContent = `${Number(siparis.toplam_fiyat).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL`;
+
+    const kartNoInput = document.getElementById('kartNo');
+    const cvvInput = document.getElementById('cvv');
+    const sonKullanmaInput = document.getElementById('sonKullanma');
+    const paymentForm = document.getElementById('paymentForm');
+    const payStatus = document.getElementById('payStatus');
+    const submitBtn = paymentForm.querySelector('button[type="submit"]');
+
+    let odemeTamamlandi = false;
+
+    kartNoInput.addEventListener('input', () => {
+      kartNoInput.value = kartNoInput.value.replace(/\D/g, '');
+    });
+
+    cvvInput.addEventListener('input', () => {
+      cvvInput.value = cvvInput.value.replace(/\D/g, '');
+    });
+
+    sonKullanmaInput.addEventListener('input', () => {
+      let v = sonKullanmaInput.value.replace(/\D/g, '').slice(0, 4);
+      if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
+      sonKullanmaInput.value = v;
+    });
+
+    // AA/YY değerinin sistem tarihine göre ileri bir son kullanma tarihi olup olmadığını kontrol eder
+    function kartTarihiGecerliMi(aaYy) {
+      const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(aaYy);
+      if (!match) return false;
+
+      const ay = Number(match[1]); // 1..12
+      const yil = 2000 + Number(match[2]);
+
+      // Girilen ayın son günü (00. gün bir sonraki ayın 0. günü = o ayın son günü, saat 23:59:59.999)
+      const aySonu = new Date(yil, ay, 0, 23, 59, 59, 999);
+      const simdi = new Date();
+
+      return aySonu >= simdi;
+    }
+
+    function benzersizBankaOnayKoduUret() {
+      const mevcutKodlar = new Set(all('fiyatlandirma').map(f => String(f.banka_onay_kodu)));
+      let kod;
+      do {
+        kod = String(Math.floor(100000 + Math.random() * 900000));
+      } while (mevcutKodlar.has(kod));
+      return kod;
+    }
+
+    function sonrakiOdemeId() {
+      const mevcutIdler = all('fiyatlandirma').map(f => Number(f.odeme_id)).filter(n => !Number.isNaN(n));
+      return mevcutIdler.length ? Math.max(...mevcutIdler) + 1 : 101;
+    }
+
+    function sistemZamani() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    paymentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (odemeTamamlandi) return;
+
+      payStatus.className = 'status-msg';
+
+      const kartTipi = document.getElementById('kartTipi').value;
+      const kartNo = kartNoInput.value.trim();
+      const kartSahibi = document.getElementById('kartSahibi').value.trim();
+      const sonKullanma = sonKullanmaInput.value.trim();
+      const cvv = cvvInput.value.trim();
+
+      if (!kartTipi || !kartNo || !kartSahibi || !sonKullanma || !cvv) {
+        payStatus.textContent = 'Lütfen tüm kart alanlarını eksiksiz doldurun.';
+        payStatus.classList.add('error-msg');
+        return;
+      }
+
+      if (kartNo.length !== 16) {
+        payStatus.textContent = 'Kart numarası 16 haneli olmalıdır.';
+        payStatus.classList.add('error-msg');
+        kartNoInput.focus();
+        return;
+      }
+
+      if (!kartTarihiGecerliMi(sonKullanma)) {
+        payStatus.textContent = 'Kartın son kullanma tarihi geçmiş veya geçersiz (sistem tarihinden ileri olmalıdır).';
+        payStatus.classList.add('error-msg');
+        sonKullanmaInput.focus();
+        return;
+      }
+
+      if (cvv.length !== 3) {
+        payStatus.textContent = 'Güvenlik numarası (CVV) 3 haneli olmalıdır.';
+        payStatus.classList.add('error-msg');
+        cvvInput.focus();
+        return;
+      }
+
+      const kayitPaketi = {
+        kart: {
+          kart_no: kartNo,
+          kart_tipi: kartTipi
+        },
+        fiyatlandirma: {
+          odeme_id: sonrakiOdemeId(),
+          kart_no: kartNo,
+          islem_zamani: sistemZamani(),
+          toplam_fiyat: siparis.toplam_fiyat,
+          banka_onay_kodu: benzersizBankaOnayKoduUret()
+        }
+      };
+
+      odemeTamamlandi = true;
+      sessionStorage.removeItem('misafir_taslak');
+      sessionStorage.removeItem('misafir_siparis');
+      sessionStorage.setItem('odeme_tamamlandi', '1');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Ödeme Tamamlandı';
+      submitBtn.style.opacity = '0.65';
+      submitBtn.style.cursor = 'not-allowed';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Ödeme Tamamlandı';
+      submitBtn.style.opacity = '0.65';
+      submitBtn.style.cursor = 'not-allowed';
+
+      payStatus.classList.add('ok-msg');
+      payStatus.textContent = `Ödeme doğrulandı! Ödeme ID: ${kayitPaketi.fiyatlandirma.odeme_id}, Banka Onay Kodu: ${kayitPaketi.fiyatlandirma.banka_onay_kodu}, İşlem Zamanı: ${kayitPaketi.fiyatlandirma.islem_zamani}`;
+    });
+  </script>
+</body>
+</html>
