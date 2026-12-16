@@ -67,6 +67,7 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
 <body>
 <div id="app"></div>
 <script>
+
 let DB = {};
 const all=n=>DB[n].r.map(r=>Object.fromEntries(DB[n].c.map((c,i)=>[c,r[i]])));
 const get=(n,k,v)=>all(n).find(x=>x[k]===v);
@@ -79,7 +80,13 @@ const STATUS={OPEN:'Onaylı',USED:'Kullanıldı',CANCELLED:'İptal edildi',REFUN
 function login(isAdmin=false){
   app.innerHTML=`<main class="sky login"><div class="box">
   <h1>${isAdmin?'Yönetim paneli':'Yolculuğunuz burada'}</h1>
-  <div class="tabs"><button class="${isAdmin?'':'on'}" onclick="login(false)">Yolcu</button><button class="${isAdmin?'on':''}" onclick="login(true)">Admin</button></div>
+
+  <div class="tabs">  
+    <button onclick="guest()">Misafir</button>
+    <button class="${isAdmin?'':'on'}" onclick="login(false)">Yolcu</button>
+    <button class="${isAdmin?'on':''}" onclick="login(true)">Admin</button>
+  </div>
+  
   <label>${isAdmin?'Kullanıcı adı':'Rezervasyon kodu (PNR)'}<input id="u" autocomplete="off" ${isAdmin?'':'maxlength="6"'}></label>
   <label>${isAdmin?'Şifre':'Soyadınız'}<input id="p" type="${isAdmin?'password':'text'}"></label>
   <div class="err" id="e" role="alert"></div>
@@ -97,6 +104,12 @@ function login(isAdmin=false){
   };
   $('g').onclick=enter;
   app.onkeydown=e=>{if(e.key==='Enter'&&e.target.id!=='q'&&e.target.tagName==='INPUT')enter()};
+}
+
+function guest(){
+  app.onkeydown = null; // login()'in Enter kısayolunu temizle
+  sessionStorage.setItem('ucus_db', JSON.stringify(DB));
+  window.location.href = 'misafir_girisi.html';
 }
 
 const rows=list=>list.map(([k,v])=>`<div class="row"><span class="m">${k}</span><b>${v}</b></div>`).join('');
