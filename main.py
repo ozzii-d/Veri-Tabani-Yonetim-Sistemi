@@ -114,6 +114,14 @@ def odeme_sayfasi():
     """Ödeme HTML arayüzünü sunar."""
     return FileResponse(BASE_DIR / "odeme.html")
 
+@app.get("/odeme_css.css", include_in_schema=False)
+def odeme_css():
+    return FileResponse(BASE_DIR / "odeme_css.css", media_type="text/css")
+
+@app.get("/odeme_js.js", include_in_schema=False)
+def odeme_js():
+    return FileResponse(BASE_DIR / "odeme_js.js", media_type="application/javascript")
+
 @app.get("/api/db")
 def tum_verileri_getir():
     """Veritabanındaki 17 tabloyu okuyup arayüzün beklediği {c, r} formatında döndürür."""
