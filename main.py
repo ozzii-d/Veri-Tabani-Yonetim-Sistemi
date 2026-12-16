@@ -95,6 +95,15 @@ def serialize(val):
     return val
 
 
+@app.get("/misafir_girisi.css", include_in_schema=False)
+def misafir_girisi_css():
+    return FileResponse(BASE_DIR / "misafir_girisi.css", media_type="text/css")
+
+
+@app.get("/misafir_girisi.js", include_in_schema=False)
+def misafir_girisi_js():
+    return FileResponse(BASE_DIR / "misafir_girisi.js", media_type="application/javascript")
+
 @app.get("/", include_in_schema=False)
 def anasayfa():
     """Aynı klasördeki HTML arayüzünü sunar."""
