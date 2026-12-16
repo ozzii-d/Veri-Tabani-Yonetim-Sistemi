@@ -150,9 +150,16 @@
           </div>
 
           <div class="field">
-            <label for="ucusSecim">Uçuş (Nereden → Nereye) <span class="req">*</span></label>
-            <select id="ucusSecim" name="ucusSecim" required>
+            <label for="nereden">Nereden <span class="req">*</span></label>
+            <select id="nereden" name="nereden" required>
               <option value="">Önce havayolu seçiniz...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="nereye">Nereye <span class="req">*</span></label>
+            <select id="nereye" name="nereye" required>
+              <option value="">Önce kalkış noktası seçiniz...</option>
             </select>
           </div>
         </div>
@@ -347,7 +354,8 @@
     const get = (n, k, v) => all(n).find(x => x[k] === v);
 
     const havayoluSel = document.getElementById('havayolu');
-    const ucusSel = document.getElementById('ucusSecim');
+    const neredenSel = document.getElementById('nereden');
+    const nereyeSel = document.getElementById('nereye');
     const kabinSel = document.getElementById('kabin');
     const koltukSel = document.getElementById('koltukNo');
     const dogumInput = document.getElementById('dogumTarihi');
@@ -363,29 +371,74 @@
     const TASLAK_KEY = 'misafir_taslak';
     const ODEME_BITTI_KEY = 'odeme_tamamlandi';
 
-    function ucuslariDoldur(firmaAdi) {
-      ucusSel.innerHTML = '<option value="">Seçiniz...</option>';
-      koltukSel.innerHTML = '<option value="">Önce uçuş ve kabin seçiniz...</option>';
-
-      if (!firmaAdi) return;
-
+    function firmaUcuslariniGetir(firmaAdi = havayoluSel.value) {
+      if (!firmaAdi) return [];
       const firmaKuyruklar = new Set(
         all('ucak').filter(u => u.havayolu_ad === firmaAdi).map(u => u.kuyruk_kodu)
       );
-      const uygunUcuslar = all('ucus_bilgileri').filter(f => firmaKuyruklar.has(f.kuyruk_kodu));
+      return all('ucus_bilgileri').filter(f => firmaKuyruklar.has(f.kuyruk_kodu));
+    }
 
-      uygunUcuslar.forEach(f => {
-        const kalkis = get('havalimani', 'havalimani_kod', f.kalkis_havalimani_kod);
-        const varis = get('havalimani', 'havalimani_kod', f.varis_havalimani_kod);
+    function havalimaniEtiketi(kod) {
+      const h = get('havalimani', 'havalimani_kod', kod);
+      return h ? `${kod} (${h.havalimani_ad})` : kod;
+    }
+
+    function neredenDoldur(firmaAdi) {
+      neredenSel.innerHTML = '<option value="">Seçiniz...</option>';
+      nereyeSel.innerHTML = '<option value="">Önce kalkış noktası seçiniz...</option>';
+      koltukSel.innerHTML = '<option value="">Önce rota ve kabin seçiniz...</option>';
+
+      if (!firmaAdi) {
+        neredenSel.innerHTML = '<option value="">Önce havayolu seçiniz...</option>';
+        return;
+      }
+
+      const kalkisKodlari = [...new Set(firmaUcuslariniGetir(firmaAdi).map(f => f.kalkis_havalimani_kod))];
+      kalkisKodlari.forEach(kod => {
         const opt = document.createElement('option');
-        opt.value = f.ucus_no;
-        opt.textContent = `${f.ucus_no}: ${f.kalkis_havalimani_kod} (${kalkis ? kalkis.havalimani_ad : ''}) → ${f.varis_havalimani_kod} (${varis ? varis.havalimani_ad : ''})`;
-        ucusSel.appendChild(opt);
+        opt.value = kod;
+        opt.textContent = havalimaniEtiketi(kod);
+        neredenSel.appendChild(opt);
       });
     }
 
+    function nereyeDoldur(firmaAdi, kalkisKod) {
+      nereyeSel.innerHTML = '<option value="">Seçiniz...</option>';
+      koltukSel.innerHTML = '<option value="">Önce rota ve kabin seçiniz...</option>';
+
+      if (!firmaAdi || !kalkisKod) {
+        nereyeSel.innerHTML = '<option value="">Önce kalkış noktası seçiniz...</option>';
+        return;
+      }
+
+      const varisKodlari = [...new Set(
+        firmaUcuslariniGetir(firmaAdi)
+          .filter(f => f.kalkis_havalimani_kod === kalkisKod)
+          .map(f => f.varis_havalimani_kod)
+      )];
+
+      varisKodlari.forEach(kod => {
+        const opt = document.createElement('option');
+        opt.value = kod;
+        opt.textContent = havalimaniEtiketi(kod);
+        nereyeSel.appendChild(opt);
+      });
+    }
+
+    function secilenUcusBul() {
+      const firmaAdi = havayoluSel.value;
+      const kalkis = neredenSel.value;
+      const varis = nereyeSel.value;
+      if (!firmaAdi || !kalkis || !varis) return null;
+
+      return firmaUcuslariniGetir(firmaAdi).find(
+        f => f.kalkis_havalimani_kod === kalkis && f.varis_havalimani_kod === varis
+      ) || null;
+    }
+
     havayoluSel.addEventListener('change', () => {
-      ucuslariDoldur(havayoluSel.value);
+      neredenDoldur(havayoluSel.value);
     });
 
     function taslagiKaydet() {
@@ -395,7 +448,8 @@
 
       const taslak = {
         havayolu: havayoluSel.value,
-        ucus_no: ucusSel.value,
+        nereden: neredenSel.value,
+        nereye: nereyeSel.value,
         kabin_id: kabinSel.value,
         koltuk_no: koltukSel.value,
         ad: document.getElementById('ad').value,
@@ -433,12 +487,22 @@
       const t = JSON.parse(rawTaslak);
 
       if (t.havayolu) {
-        havayoluSel.value = t.havayolu;
-        ucuslariDoldur(t.havayolu);
+        const eslesenFirma = Array.from(havayoluSel.options).find(opt => opt.value === t.havayolu);
+        if (eslesenFirma) {
+          havayoluSel.value = eslesenFirma.value;
+          neredenDoldur(eslesenFirma.value);
+        }
       }
-      if (t.ucus_no) {
-        ucusSel.value = t.ucus_no;
+
+      if (t.nereden && havayoluSel.value) {
+        neredenSel.value = t.nereden;
+        nereyeDoldur(havayoluSel.value, t.nereden);
       }
+
+      if (t.nereye) {
+        nereyeSel.value = t.nereye;
+      }
+
       if (t.kabin_id) {
         kabinSel.value = t.kabin_id;
       }
@@ -611,30 +675,23 @@
     // Sayfa açılışında tüm element ve seçenekler hazır olduktan sonra taslağı yükle
     taslagiYukle();
 
-    // Havayolu seçilince ilgili uçuşları (nereden -> nereye) listele
     havayoluSel.addEventListener('change', () => {
-      const secilenFirma = havayoluSel.value;
-      ucusSel.innerHTML = '<option value="">Seçiniz...</option>';
-      koltukSel.innerHTML = '<option value="">Önce uçuş ve kabin seçiniz...</option>';
+      neredenDoldur(havayoluSel.value);
+    });
 
-      if (!secilenFirma) return;
+    neredenSel.addEventListener('change', () => {
+      nereyeDoldur(havayoluSel.value, neredenSel.value);
+    });
 
-      const firmaKuyruklar = new Set(all('ucak').filter(u => u.havayolu_ad === secilenFirma).map(u => u.kuyruk_kodu));
-      const uygunUcuslar = all('ucus_bilgileri').filter(f => firmaKuyruklar.has(f.kuyruk_kodu));
-
-      uygunUcuslar.forEach(f => {
-        const kalkis = get('havalimani', 'havalimani_kod', f.kalkis_havalimani_kod);
-        const varis = get('havalimani', 'havalimani_kod', f.varis_havalimani_kod);
-        const opt = document.createElement('option');
-        opt.value = f.ucus_no;
-        opt.textContent = `${f.ucus_no}: ${f.kalkis_havalimani_kod} (${kalkis ? kalkis.havalimani_ad : ''}) → ${f.varis_havalimani_kod} (${varis ? varis.havalimani_ad : ''})`;
-        ucusSel.appendChild(opt);
-      });
+    nereyeSel.addEventListener('change', () => {
+      pasaportErr.textContent = '';
+      guncelleBosKoltuklar();
     });
 
     // Seçilen uçuş + kabine göre dolu koltukları çıkarıp boş koltukları listele
     function guncelleBosKoltuklar() {
-      const ucusNo = ucusSel.value;
+      const ucusObj = secilenUcusBul(); 
+      const ucusNo = ucusObj ? ucusObj.ucus_no : '';
       const kabinId = Number(kabinSel.value);
       koltukSel.innerHTML = '<option value="">Seçiniz...</option>';
 
@@ -666,10 +723,15 @@
       });
     }
 
-    ucusSel.addEventListener('change', () => {
+    neredenSel.addEventListener('change', () => {
+      nereyeDoldur(havayoluSel.value, neredenSel.value);
+    });
+
+    nereyeSel.addEventListener('change', () => {
       pasaportErr.textContent = '';
       guncelleBosKoltuklar();
     });
+    
     kabinSel.addEventListener('change', guncelleBosKoltuklar);
 
     hasPassport.addEventListener('change', () => {
@@ -695,7 +757,7 @@
       pasaportErr.textContent = '';
 
       const zorunluAlanlar = [
-        'havayolu', 'ucusSecim',
+        'havayolu', 'nereden', 'nereye',
         'ad', 'soyad', 'dogumTarihi', 'cinsiyet',
         'uyruk', 'kimlikNo', 'eposta', 'telefon',
         'kabin', 'koltukNo'
@@ -711,6 +773,14 @@
         }
       }
 
+      const secilenUcus = secilenUcusBul();
+      if (!secilenUcus) {
+        statusMsg.textContent = 'Seçilen güzergâh için uygun uçuş bulunamadı.';
+        statusMsg.classList.add('error-msg');
+        nereyeSel.focus();
+        return;
+      }
+
       const yas = yasHesapla(dogumInput.value);
       if (yas === null || yas < 12) {
         yasErr.textContent = 'Minimum yaş sınırı (12+) karşılanmıyor.';
@@ -720,7 +790,6 @@
         return;
       }
 
-      const secilenUcus = get('ucus_bilgileri', 'ucus_no', ucusSel.value);
       const yurtdisi = yurtdisiMi(secilenUcus);
       if (yurtdisi && !hasPassport.checked) {
         pasaportErr.textContent = 'Yurtdışı seyahatleri için pasaport gereklidir';
@@ -730,53 +799,53 @@
         return;
       }
 
-          if (hasPassport.checked) {
-      const pNo = pasaportNoInput.value.trim();
-      const pTarih = pasaportSonTarihInput.value;
-      const bugun = bugunTarihStr();
-      const ucusTarihi = secilenUcus && secilenUcus.planlanan_kalkis
-        ? secilenUcus.planlanan_kalkis.slice(0, 10)
-        : null;
+      if (hasPassport.checked) {
+        const pNo = pasaportNoInput.value.trim();
+        const pTarih = pasaportSonTarihInput.value;
+        const bugun = bugunTarihStr();
+        const ucusTarihi = secilenUcus && secilenUcus.planlanan_kalkis
+          ? secilenUcus.planlanan_kalkis.slice(0, 10)
+          : null;
 
-      if (pNo.length !== 9) {
-        pasaportErr.textContent = 'Pasaport numarası tam 9 haneli olmalıdır.';
-        statusMsg.textContent = 'Pasaport numarası kısıtı sağlanamıyor.';
-        statusMsg.classList.add('error-msg');
-        pasaportNoInput.focus();
-        return;
+        if (pNo.length !== 9) {
+          pasaportErr.textContent = 'Pasaport numarası tam 9 haneli olmalıdır.';
+          statusMsg.textContent = 'Pasaport numarası kısıtı sağlanamıyor.';
+          statusMsg.classList.add('error-msg');
+          pasaportNoInput.focus();
+          return;
+        }
+
+        if (!pTarih) {
+          pasaportErr.textContent = 'Pasaport son geçerlilik tarihi zorunludur.';
+          statusMsg.textContent = 'Pasaport geçerlilik tarihi eksik.';
+          statusMsg.classList.add('error-msg');
+          pasaportSonTarihInput.focus();
+          return;
+        }
+
+        if (pTarih < bugun) {
+          pasaportErr.textContent = 'Pasaport belgesi son geçerlilik tarihi bugünden önce olamaz.';
+          statusMsg.textContent = 'Geçersiz pasaport son geçerlilik tarihi.';
+          statusMsg.classList.add('error-msg');
+          pasaportSonTarihInput.focus();
+          return;
+        }
+
+        if (ucusTarihi && pTarih < ucusTarihi) {
+          pasaportErr.textContent = `Pasaport son geçerlilik tarihi uçuş tarihinden (${ucusTarihi}) ileri bir tarihte olmalıdır.`;
+          statusMsg.textContent = 'Pasaport geçerlilik süresi uçuş tarihini kapsamıyor.';
+          statusMsg.classList.add('error-msg');
+          pasaportSonTarihInput.focus();
+          return;
+        }
       }
 
-      if (!pTarih) {
-        pasaportErr.textContent = 'Pasaport son geçerlilik tarihi zorunludur.';
-        statusMsg.textContent = 'Pasaport geçerlilik tarihi eksik.';
+      const bagajKontrol = bagajDurumuKontrol();
+      if (!bagajKontrol.gecerli) {
+        statusMsg.textContent = bagajErr.textContent;
         statusMsg.classList.add('error-msg');
-        pasaportSonTarihInput.focus();
+        if (bagajKontrol.odak) bagajKontrol.odak.focus();
         return;
-      }
-
-      if (pTarih < bugun) {
-        pasaportErr.textContent = 'Pasaport belgesi son geçerlilik tarihi bugünden önce olamaz.';
-        statusMsg.textContent = 'Geçersiz pasaport son geçerlilik tarihi.';
-        statusMsg.classList.add('error-msg');
-        pasaportSonTarihInput.focus();
-        return;
-      }
-
-      if (ucusTarihi && pTarih < ucusTarihi) {
-        pasaportErr.textContent = `Pasaport son geçerlilik tarihi uçuş tarihinden (${ucusTarihi}) ileri bir tarihte olmalıdır.`;
-        statusMsg.textContent = 'Pasaport geçerlilik süresi uçuş tarihini kapsamıyor.';
-        statusMsg.classList.add('error-msg');
-        pasaportSonTarihInput.focus();
-        return;
-      }
-    }
-
-    const bagajKontrol = bagajDurumuKontrol();
-    if (!bagajKontrol.gecerli) {
-      statusMsg.textContent = bagajErr.textContent;
-      statusMsg.classList.add('error-msg');
-      if (bagajKontrol.odak) bagajKontrol.odak.focus();
-      return;
       }
 
       const secilenKabin = get('kabin', 'kabin_id', Number(kabinSel.value));
@@ -794,7 +863,9 @@
 
       const siparisVerisi = {
         havayolu: havayoluSel.value,
-        ucus_no: ucusSel.value,
+        ucus_no: secilenUcus.ucus_no,
+        nereden: neredenSel.value,
+        nereye: nereyeSel.value,
         kabin_id: Number(kabinSel.value),
         koltuk_no: koltukSel.value,
         kisisel: {
